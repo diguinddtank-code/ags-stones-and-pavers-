@@ -18,14 +18,41 @@ import { ServicePlanningGuide } from '../components/ServicePlanningGuide';
 import { ServiceFieldworkSection } from '../components/ServiceFieldworkSection';
 
 const coreTitles: Record<string, string> = {
-  'driveway-pavers': 'Driveway Pavers Atlanta | Paver Driveway Installers',
-  'outdoor-patio-builders': 'Patio Installation Atlanta | Stone & Paver Patios',
-  'retaining-wall-installation': 'Retaining Wall Installation & Contractors Atlanta',
+  'driveway-pavers': 'Driveway Paver Contractor Atlanta | Free Estimates',
+  'outdoor-patio-builders': 'Patio Contractor Atlanta | Paver & Stone Patios',
+  'retaining-wall-installation': 'Retaining Wall Contractor Atlanta | Free Estimates',
   'masonry-fireplaces': 'Outdoor Fireplaces & Fire Pits Atlanta | Masonry',
   'deck-builders': 'Deck Builders in Atlanta, GA',
   'pool-deck-pavers': 'Pool Deck Pavers Atlanta | Travertine Pool Decks',
   'stone-veneer': 'Stone Veneer Installation in Atlanta, GA',
   'landscape-design': '3D Landscape & Hardscape Design in Atlanta, GA',
+};
+
+// Landing pages of the Google Ads ad groups ("AGS Pavers - Contractor Intent").
+// The H1, title and description repeat the ad group's keyword and the ad's
+// promises, so the page matches the search and the ad (Quality Score).
+const adLandingOverrides: Record<string, { heroTitle: string; title?: string; description: string }> = {
+  'driveway-pavers': {
+    heroTitle: 'Driveway Paver Contractor',
+    description:
+      'Licensed & insured driveway paver contractor in Metro Atlanta. Paver driveway installation and replacement by in-house crews. Free on-site estimate.',
+  },
+  'outdoor-patio-builders': {
+    heroTitle: 'Paver Patio Contractor',
+    description:
+      'Licensed & insured patio contractor in Metro Atlanta. Custom paver and stone patios built by our own crews. Free on-site estimate and written quote.',
+  },
+  'retaining-wall-installation': {
+    heroTitle: 'Retaining Wall Contractor',
+    description:
+      'Licensed & insured retaining wall contractor in Metro Atlanta. Stone and block walls built by in-house crews. Free on-site estimate and written quote.',
+  },
+  'hardscape-installation-atlanta': {
+    heroTitle: 'Hardscape Contractor Atlanta',
+    title: 'Hardscape Contractor Atlanta, GA | Free Estimates | AGS Stones',
+    description:
+      'Licensed & insured hardscape contractor in Atlanta. Patios, driveways, retaining walls and outdoor kitchens by in-house crews. Free on-site estimate.',
+  },
 };
 
 // Which blog guides to surface for each kind of service.
@@ -98,10 +125,12 @@ export const ServicePage: React.FC<ServicePageProps> = ({ idOverride, scope = 'r
   const pageCopy = getServiceCopy(kind, city?.name, city?.county);
   const heroImage = serviceHeroImages[kind];
   const displayName = data.name.replace(/\s+GA$/, '');
-  const title = isCore
-    ? `${coreTitles[data.id] ?? displayName} | AGS Stones`
-    : `${displayName}${city ? ', GA' : ''} | Free Estimates | AGS Stones`;
-  const description = toMetaDescription(data.overviewParagraphs[0]);
+  const adLanding = adLandingOverrides[data.id];
+  const title = adLanding?.title
+    ?? (isCore
+      ? `${coreTitles[data.id] ?? displayName} | AGS Stones`
+      : `${displayName}${city ? ', GA' : ''} | Free Estimates | AGS Stones`);
+  const description = adLanding?.description ?? toMetaDescription(data.overviewParagraphs[0]);
   const url = absoluteUrl(path);
 
   const faqs = buildFaqs(kind, city?.name, city?.county);
@@ -164,7 +193,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ idOverride, scope = 'r
       <Header />
       <main className="flex-grow">
         <ServiceDynamicContent
-          data={{ ...data, ...pageCopy, heroImage }}
+          data={{ ...data, ...pageCopy, heroImage, heroTitle: adLanding?.heroTitle }}
           fieldworkSection={<ServiceFieldworkSection kind={kind} />}
           extraSections={
             <>

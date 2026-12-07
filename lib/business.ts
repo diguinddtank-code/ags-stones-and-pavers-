@@ -9,7 +9,7 @@ export const BUSINESS = {
   legalName: 'AGS Stones and Pavers LLC',
   alternateNames: ['AGS Stones', 'AGS Stones & Pavers', 'AGS Pavers'],
   description:
-    'Hardscape contractor based in Duluth, GA, installing driveway pavers, paver patios, retaining walls, pool decks, outdoor kitchens and stone masonry across North Metro Atlanta.',
+    'Hardscape contractor based in Duluth, GA, installing driveway pavers, paver patios, retaining walls, pool decks, outdoor kitchens and stone masonry across Metro Atlanta.',
   phone: '+16784287630',
   phoneDisplay: '(678) 428-7630',
   phoneHref: 'tel:6784287630',
@@ -50,6 +50,16 @@ export const BUSINESS = {
     { name: 'Buckhead', wiki: 'https://en.wikipedia.org/wiki/Buckhead' },
     { name: 'Milton', wiki: 'https://en.wikipedia.org/wiki/Milton,_Georgia' },
     { name: 'Cumming', wiki: 'https://en.wikipedia.org/wiki/Cumming,_Georgia' },
+    { name: 'Woodstock', wiki: 'https://en.wikipedia.org/wiki/Woodstock,_Georgia' },
+    { name: 'Canton', wiki: 'https://en.wikipedia.org/wiki/Canton,_Georgia' },
+    { name: 'Kennesaw', wiki: 'https://en.wikipedia.org/wiki/Kennesaw,_Georgia' },
+    { name: 'Acworth', wiki: 'https://en.wikipedia.org/wiki/Acworth,_Georgia' },
+    { name: 'Peachtree City', wiki: 'https://en.wikipedia.org/wiki/Peachtree_City,_Georgia' },
+    { name: 'Fayetteville', wiki: 'https://en.wikipedia.org/wiki/Fayetteville,_Georgia' },
+    { name: 'Newnan', wiki: 'https://en.wikipedia.org/wiki/Newnan,_Georgia' },
+    { name: 'Gainesville', wiki: 'https://en.wikipedia.org/wiki/Gainesville,_Georgia' },
+    { name: 'Dawsonville', wiki: 'https://en.wikipedia.org/wiki/Dawsonville,_Georgia' },
+    { name: 'Jefferson', wiki: 'https://en.wikipedia.org/wiki/Jefferson,_Georgia' },
   ],
 };
 

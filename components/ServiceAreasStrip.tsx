@@ -12,6 +12,11 @@ const LINKS = [
   { prefix: 'retaining-walls', label: 'Walls' },
 ];
 
+// Areas we serve that don't have their own local pages (yet).
+const extraAreas = BUSINESS.areaServed
+  .map((a) => a.name)
+  .filter((name) => name !== 'Atlanta' && !cities.some((c) => c.name === name));
+
 /** "Near me" proof: every city we serve, linked to its local service pages. */
 export const ServiceAreasStrip: React.FC = () => {
   const ref = useRef<HTMLElement>(null);
@@ -26,11 +31,16 @@ export const ServiceAreasStrip: React.FC = () => {
               <MapPin size={15} /> Service areas
             </p>
             <h2 data-split className="font-display text-5xl font-bold uppercase leading-[0.95] sm:text-6xl">
-              Local paver contractor for North Metro Atlanta.
+              Local paver contractor for Metro Atlanta.
             </h2>
             <p data-reveal className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
               Our crews work out of {BUSINESS.address.city}, {BUSINESS.address.region}. If you are in one of these cities, we can be at your property for a free estimate.
             </p>
+            {extraAreas.length > 0 && (
+              <p data-reveal className="mt-3 max-w-xl text-base leading-relaxed text-white/60">
+                We also serve {extraAreas.join(', ')}.
+              </p>
+            )}
           </div>
           <Link data-reveal to="/service-areas" className="group inline-flex items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-brand-gold hover:text-white">
             All service areas <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />

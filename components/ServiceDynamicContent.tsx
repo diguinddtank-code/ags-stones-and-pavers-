@@ -42,6 +42,8 @@ export interface ProcessStep {
 export interface ServiceData {
   id: string;
   name: string;
+  /** H1 text when it should differ from `name` (e.g. to match the ad keyword). */
+  heroTitle?: string;
   heroImage: string;
   heroSubtitle: string;
   overviewHeading: string;
@@ -239,7 +241,7 @@ export const ServiceDynamicContent: React.FC<Props> = ({ data, fieldworkSection,
               )}
 
               <motion.h1 variants={fadeUp} className="mb-5 font-display text-[2.6rem] font-bold uppercase leading-[0.95] tracking-[-0.01em] text-white [text-shadow:0_2px_16px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-[clamp(2.9rem,min(4.8vw,8.5vh),5rem)]">
-                {data.name}
+                {data.heroTitle ?? data.name}
               </motion.h1>
 
               <motion.p variants={fadeUp} className="mx-auto mb-6 max-w-xl text-base font-medium leading-relaxed text-white/85 md:text-lg lg:mx-0">
@@ -399,7 +401,7 @@ export const ServiceDynamicContent: React.FC<Props> = ({ data, fieldworkSection,
             { icon: ShieldCheck, title: 'Licensed & insured', text: 'Georgia hardscape contractor' },
             { icon: HardHat, title: 'In-house crews', text: 'No subcontractors' },
             { icon: ClipboardCheck, title: 'Free written estimate', text: 'On-site, no obligation' },
-            { icon: MapPin, title: 'Based in Duluth', text: 'Serving North Metro Atlanta' },
+            { icon: MapPin, title: 'Based in Duluth', text: 'Serving all of Metro Atlanta' },
           ].map(({ icon: Icon, title, text }, i) => (
             <li key={title} className={`flex items-center gap-3 px-4 py-5 sm:px-6 md:py-6 ${i % 2 === 0 ? 'border-r' : ''} ${i < 2 ? 'border-b lg:border-b-0' : ''} ${i === 1 ? 'lg:border-r' : ''} border-slate-200`}>
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-brand-dark text-brand-gold"><Icon size={20} /></span>

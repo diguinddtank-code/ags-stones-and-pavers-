@@ -8,16 +8,13 @@
  *
  * Google Ads conversion actions:
  *  - CALL: "Clique Botao Ligar Site" (existing action, fired on tel: link clicks).
- *  - LEAD: website form submissions. Until a dedicated "Form submit" conversion
- *    action is created in Google Ads, this reuses the CALL action so leads keep
- *    being counted for bidding. When you create it, paste its label here.
+ *  - LEAD: "Form Submit - Site" (website lead forms, primary, count: one, value 1 USD).
  */
 export const GOOGLE_ADS_ID = 'AW-16885125181';
 
 export const CONVERSIONS = {
   call: `${GOOGLE_ADS_ID}/Au3NCM3fmugbEL2guvM-`,
-  // TODO: replace with the label of a dedicated "Form submit" conversion action.
-  lead: `${GOOGLE_ADS_ID}/Au3NCM3fmugbEL2guvM-`,
+  lead: `${GOOGLE_ADS_ID}/jWW3CLWCwb4dEL2guvM-`,
 } as const;
 
 type Gtag = (...args: unknown[]) => void;
@@ -50,7 +47,7 @@ export function trackCallClick(phoneHref: string) {
 export function trackLead(form: string, service?: string) {
   const transactionId = newId(); // lets Google Ads de-duplicate a resubmitted form
   const page = typeof window !== 'undefined' ? window.location.pathname : '';
-  gtag()?.('event', 'conversion', { send_to: CONVERSIONS.lead, transaction_id: transactionId });
+  gtag()?.('event', 'conversion', { send_to: CONVERSIONS.lead, value: 1.0, currency: 'USD', transaction_id: transactionId });
   gtag()?.('event', 'generate_lead', { send_to: GOOGLE_ADS_ID, form_name: form, service: service || '', page_path: page });
   fbq()?.('track', 'Lead', { content_name: service || form });
 }

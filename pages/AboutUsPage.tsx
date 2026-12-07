@@ -184,7 +184,7 @@ export const AboutUsPage: React.FC = () => {
               </h2>
               <div data-reveal className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 sm:text-lg">
                 <p>
-                  AGS Stones and Pavers is a licensed and insured hardscape contractor based in {city}, Georgia. We work with homeowners across North Metro Atlanta on{' '}
+                  AGS Stones and Pavers is a licensed and insured hardscape contractor based in {city}, Georgia. We work with homeowners across Metro Atlanta on{' '}
                   <Link className={linkClass} to="/service/driveway-pavers">paver driveways</Link>,{' '}
                   <Link className={linkClass} to="/service/outdoor-patio-builders">patio installation</Link> and{' '}
                   <Link className={linkClass} to="/service/retaining-wall-installation">retaining walls</Link>, plus pool decks, outdoor kitchens and stonework.

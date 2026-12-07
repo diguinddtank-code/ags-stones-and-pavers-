@@ -96,13 +96,13 @@ export const LocationsPage: React.FC = () => {
           <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
             <div className="max-w-3xl">
               <p style={{ '--d': '0.05s' } as React.CSSProperties} className="hero-in eyebrow mb-5 flex items-center gap-2 text-brand-gold">
-                <MapPin size={15} aria-hidden="true" /> Service areas · North Metro Atlanta
+                <MapPin size={15} aria-hidden="true" /> Service areas · Metro Atlanta
               </p>
               <h1 style={{ '--d': '0.15s' } as React.CSSProperties} className="hero-in font-display text-4xl font-bold uppercase leading-[0.95] sm:text-5xl md:text-6xl lg:text-7xl">
                 Paver &amp; patio contractor <span className="text-brand-gold">near you</span> in Metro Atlanta
               </h1>
               <p style={{ '--d': '0.3s' } as React.CSSProperties} className="hero-in mt-6 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg md:text-xl">
-                Based in {homeCity}, {region}. Our own crews install paver driveways, patios, retaining walls and outdoor kitchens in {cities.length} cities across North Metro Atlanta. Find your city below.
+                Based in {homeCity}, {region}. Our own crews install paver driveways, patios, retaining walls and outdoor kitchens in {cities.length} cities across Metro Atlanta. Find your city below.
               </p>
 
               <ul style={{ '--d': '0.4s' } as React.CSSProperties} className="hero-in mt-6 grid gap-2.5 sm:grid-cols-2 md:grid-cols-1">

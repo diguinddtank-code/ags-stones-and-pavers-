@@ -234,7 +234,7 @@ export const Hero: React.FC = () => {
                 </h1>
 
                 <p style={{ '--d': '0.7s' } as React.CSSProperties} className="hero-in text-base md:text-xl text-white/85 mb-6 max-w-md md:max-w-xl mx-auto lg:mx-0 font-medium leading-relaxed">
-                    Based in Duluth and serving Alpharetta, Johns Creek, Roswell, Smyrna and all of North Metro Atlanta. We plan it, prep it and build it with our own crew.
+                    Based in Duluth and serving Alpharetta, Johns Creek, Roswell, Smyrna and all of Metro Atlanta. We plan it, prep it and build it with our own crew.
                 </p>
 
                 <ul style={{ '--d': '0.82s' } as React.CSSProperties} className="hero-in mx-auto mb-7 hidden max-w-md space-y-2.5 text-left sm:block lg:mx-0">
