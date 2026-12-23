@@ -13,7 +13,7 @@ import { pathToFileURL } from 'node:url';
 
 const root = process.cwd();
 const distDir = path.join(root, 'dist');
-const { render, getSiteRoutes, SITE_URL } = await import(
+const { render, getSiteRoutes, machineFiles, SITE_URL } = await import(
   pathToFileURL(path.join(root, 'dist-ssr', 'entry-server.js')).href
 );
 
@@ -62,6 +62,7 @@ const routes = getSiteRoutes();
 const known = new Set(routes.map((r) => r.path));
 const problems = [];
 const linkTargets = new Map();
+const titles = new Map();
 
 for (const r of routes) {
   const { page, head, body } = await renderPage(r.path);
@@ -71,6 +72,9 @@ for (const r of routes) {
   const expected = r.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${r.path}`;
   if (!/<title>/.test(head)) problems.push(`${r.path}: missing <title>`);
   if (canonical !== expected) problems.push(`${r.path}: canonical is ${canonical}, expected ${expected}`);
+  const pageTitle = head.match(/<title>([\s\S]*?)<\/title>/)?.[1] ?? '';
+  if (titles.has(pageTitle)) problems.push(`${r.path}: same <title> as ${titles.get(pageTitle)}`);
+  titles.set(pageTitle, r.path);
   if (/noindex/.test(head)) problems.push(`${r.path}: rendered as noindex (404?)`);
   for (const m of body.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
     try {
@@ -95,12 +99,13 @@ fs.writeFileSync(path.join(distDir, '404.html'), notFound.page);
 
 // sitemap.xml generated from the same route list.
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${routes
   .map(
     (r) => `  <url>
     <loc>${r.path === '/' ? `${SITE_URL}/` : `${SITE_URL}${r.path}`}</loc>
-    <lastmod>${r.lastmod}</lastmod>
+    <lastmod>${r.lastmod}</lastmod>${r.image ? `
+    <image:image><image:loc>${SITE_URL}${r.image}</image:loc></image:image>` : ''}
     <changefreq>${r.changefreq}</changefreq>
     <priority>${r.priority.toFixed(1)}</priority>
   </url>`
@@ -109,6 +114,13 @@ ${routes
 </urlset>
 `;
 fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemap);
+
+// llms.txt, llms-full.txt, feed.xml, geo.json and location.json, from the same data.
+for (const [name, text] of Object.entries(machineFiles())) {
+  const file = path.join(distDir, name);
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, text);
+}
 
 // Every internal link must point at a prerendered page or a static file.
 for (const [target, from] of linkTargets) {

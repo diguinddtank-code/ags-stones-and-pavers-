@@ -30,7 +30,7 @@ export const BUSINESS = {
     closes: '18:00',
     display: 'Mon–Fri: 8:00 AM – 6:00 PM',
   },
-  logo: 'https://i.imgur.com/DkMxLum.png',
+  logo: `${SITE_URL}/brand/ags-logo-dark.png`,
   defaultImage: `${SITE_URL}/images/service-hero-patio.webp`,
   sameAs: [
     'https://www.google.com/search?kgmid=/g/11yw0y2byp', // Google Business Profile
@@ -107,7 +107,7 @@ export const businessSchema = () => ({
   alternateName: BUSINESS.alternateNames,
   description: BUSINESS.description,
   url: SITE_URL,
-  logo: BUSINESS.logo,
+  logo: { '@type': 'ImageObject', url: BUSINESS.logo, width: 1024, height: 512 },
   image: BUSINESS.defaultImage,
   telephone: BUSINESS.phone,
   email: BUSINESS.email,
@@ -169,6 +169,7 @@ export const businessSchema = () => ({
     ...BUSINESS.areaServed.map((c) => ({
       '@type': 'City',
       name: `${c.name}, GA`,
+      sameAs: c.wiki,
     })),
   ],
   sameAs: Array.from(new Set([...BUSINESS.sameAs, ...PLATFORMS.filter((p) => p.url).map((p) => p.url)])),

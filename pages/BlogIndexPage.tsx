@@ -23,7 +23,8 @@ const blogSchema = {
     headline: p.title,
     url: absoluteUrl(`/blog/${p.slug}`),
     datePublished: p.datePublished,
-    image: p.image,
+    dateModified: p.dateModified,
+    image: absoluteUrl(p.image),
   })),
 };
 

@@ -23,7 +23,7 @@ export const Footer: React.FC = () => {
           
           {/* Brand Column */}
           <div>
-            <img src="https://i.imgur.com/DkMxLum.png" alt="AGS Stones and Pavers" width={140} height={56} loading="lazy" className="mb-6 h-14 w-auto brightness-0 invert" />
+            <img src="/brand/ags-logo.png" alt="AGS Stones and Pavers" width={140} height={56} loading="lazy" className="mb-6 h-14 w-auto brightness-0 invert" />
             <p className="text-gray-400 text-sm leading-relaxed mb-6">
               Paver driveways, patios, retaining walls and outdoor living, built by our own crews for homeowners across Metro Atlanta.</p>
             <p className="mb-6 flex items-center gap-2 text-sm font-semibold text-white/80"><ShieldCheck size={16} className="text-brand-gold" /> Licensed &amp; insured in Georgia

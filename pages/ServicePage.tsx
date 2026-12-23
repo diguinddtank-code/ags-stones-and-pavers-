@@ -57,16 +57,16 @@ const adLandingOverrides: Record<string, { heroTitle: string; title?: string; de
 
 // Which blog guides to surface for each kind of service.
 const guidesByKind: Record<ServiceKind, string[]> = {
-  driveway: ['pavers-vs-concrete-driveway-georgia', 'paver-patio-and-driveway-cost-atlanta', 'how-to-clean-and-seal-pavers'],
-  patio: ['paver-patio-and-driveway-cost-atlanta', 'how-to-clean-and-seal-pavers', 'outdoor-kitchen-planning-guide'],
-  wall: ['why-retaining-walls-fail-georgia', 'paver-patio-and-driveway-cost-atlanta'],
+  driveway: ['paver-driveway-cost-atlanta', 'pavers-vs-concrete-driveway-georgia', 'how-to-choose-paver-contractor-atlanta', 'sinking-pavers-repair-atlanta'],
+  patio: ['paver-patio-and-driveway-cost-atlanta', 'stamped-concrete-vs-pavers-atlanta', 'raised-paver-patio-vs-wood-composite-deck-atlanta', 'how-to-choose-paver-contractor-atlanta'],
+  wall: ['retaining-wall-cost-atlanta', 'why-retaining-walls-fail-georgia', 'permits-hoa-rules-hardscaping-atlanta'],
   kitchen: ['outdoor-kitchen-planning-guide', 'paver-patio-and-driveway-cost-atlanta'],
   pool: ['travertine-vs-pavers-pool-deck', 'how-to-clean-and-seal-pavers'],
-  fire: ['outdoor-kitchen-planning-guide', 'paver-patio-and-driveway-cost-atlanta'],
-  deck: ['paver-patio-and-driveway-cost-atlanta', 'outdoor-kitchen-planning-guide'],
-  veneer: ['outdoor-kitchen-planning-guide', 'paver-patio-and-driveway-cost-atlanta'],
+  fire: ['outdoor-fireplace-vs-fire-pit-atlanta', 'outdoor-kitchen-planning-guide'],
+  deck: ['raised-paver-patio-vs-wood-composite-deck-atlanta', 'outdoor-kitchen-planning-guide'],
+  veneer: ['natural-vs-manufactured-stone-veneer-atlanta', 'outdoor-kitchen-planning-guide'],
   design: ['paver-patio-and-driveway-cost-atlanta', 'outdoor-kitchen-planning-guide'],
-  hardscape: ['why-retaining-walls-fail-georgia', 'paver-patio-and-driveway-cost-atlanta', 'pavers-vs-concrete-driveway-georgia'],
+  hardscape: ['how-to-choose-paver-contractor-atlanta', 'paver-patio-and-driveway-cost-atlanta', 'fix-backyard-drainage-georgia-red-clay', 'permits-hoa-rules-hardscaping-atlanta'],
 };
 
 const kindToPrefix: Partial<Record<ServiceKind, string>> = {

@@ -6,10 +6,10 @@ import { Footer } from '../components/Footer';
 import { SEO } from '../components/SEO';
 import { CtaBand } from '../components/CtaBand';
 import { NotFoundPage } from './NotFoundPage';
-import { blogPosts, blogPostBySlug, formatDate } from '../lib/blogData';
+import { blogPosts, blogPostBySlug, formatDate, relatedPosts } from '../lib/blogData';
 import { cities } from '../lib/cities';
 import { localPageUrl } from '../lib/localPages';
-import { BUSINESS, BUSINESS_ID, absoluteUrl, faqSchema } from '../lib/business';
+import { BUSINESS, BUSINESS_ID, absoluteUrl, faqSchema, toMetaDescription } from '../lib/business';
 import { Img } from '../components/ui/Img';
 
 const coreServices = [
@@ -70,28 +70,32 @@ export const BlogPostPage: React.FC = () => {
   if (!post) return <NotFoundPage />;
 
   const url = absoluteUrl(`/blog/${post.slug}`);
-  const related = blogPosts.filter((p) => p.slug !== post.slug).slice(0, 3);
+  const related = relatedPosts(post);
+
+  const description = post.metaDescription ?? toMetaDescription(post.excerpt);
 
   const articleSchema = {
     '@type': 'BlogPosting',
     '@id': `${url}#article`,
     mainEntityOfPage: { '@id': `${url}#webpage` },
     headline: post.title,
-    description: post.excerpt,
-    image: post.image,
+    description,
+    ...(post.quickAnswer ? { abstract: post.quickAnswer } : {}),
+    image: absoluteUrl(post.image),
+    ...(post.sources ? { citation: post.sources.map((s) => ({ '@type': 'WebPage', name: s.name, url: s.url })) } : {}),
     datePublished: post.datePublished,
     dateModified: post.dateModified,
     articleSection: post.category,
     inLanguage: 'en-US',
-    author: { '@type': 'Organization', name: BUSINESS.name, url: absoluteUrl('/') },
+    author: { '@type': 'Organization', '@id': BUSINESS_ID, name: BUSINESS.name, url: absoluteUrl('/about-us') },
     publisher: { '@id': BUSINESS_ID },
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f2ec] font-sans text-brand-dark">
       <SEO
-        title={`${post.title} | AGS Stones`}
-        description={post.excerpt}
+        title={post.seoTitle ?? `${post.title} | AGS Stones`}
+        description={description}
         image={post.image}
         type="article"
         article={{ publishedTime: post.datePublished, modifiedTime: post.dateModified, section: post.category }}
@@ -123,7 +127,8 @@ export const BlogPostPage: React.FC = () => {
                   {post.badge}
                 </span>
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <Calendar size={13} /> <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
+                  <Calendar size={13} /> {post.dateModified !== post.datePublished && 'Updated '}
+                  <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time>
                 </span>
                 <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                   <Clock size={13} /> {post.readTime}
@@ -158,6 +163,12 @@ export const BlogPostPage: React.FC = () => {
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
               <div className="min-w-0">
+                {post.quickAnswer && (
+                  <section className="mb-6 rounded-xl bg-[#1c2024] p-6 text-white sm:p-8">
+                    <h2 className="m-0 mb-3 font-display text-2xl font-bold uppercase text-brand-gold">Short answer</h2>
+                    <p className="m-0 text-lg leading-relaxed text-white/90">{post.quickAnswer}</p>
+                  </section>
+                )}
                 <section className="mb-10 rounded-xl border-l-4 border-brand-gold bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-8">
                   <div className="mb-4 flex items-center gap-2">
                     <ListChecks size={20} className="text-[#a8661f]" />
@@ -195,6 +206,19 @@ export const BlogPostPage: React.FC = () => {
                     ))}
                   </div>
                 </section>
+
+                {post.sources && (
+                  <section className="mb-10 rounded-xl bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-10">
+                    <h2 className="mb-4 font-display text-2xl font-bold uppercase text-[#1c2024]">Sources</h2>
+                    <ul className="space-y-2 text-[15px]">
+                      {post.sources.map((s) => (
+                        <li key={s.url}>
+                          <a href={s.url} target="_blank" rel="noreferrer" className="break-words text-[#a8661f] underline underline-offset-2">{s.name}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
 
                 <section className="mb-12 rounded-xl bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-10">
                   <h2 className="mb-8 font-display text-3xl font-bold uppercase leading-[0.95] text-[#1c2024]">Explore services &amp; local pages</h2>

@@ -2,6 +2,9 @@
 // Questions deliberately use the phrasing people search for: "cost",
 // "how long", "permit", "near me", city names.
 
+import { cities, wallPermitAnswer } from './cities';
+import { PRICES } from './pricing';
+
 export type ServiceKind =
   | 'driveway'
   | 'patio'
@@ -19,11 +22,17 @@ export interface Faq {
   a: string;
 }
 
+const wallPermit = (cityName: string, county: string) => {
+  const city = cities.find((c) => c.name === cityName);
+  if (city) return wallPermitAnswer(city);
+  return `It depends on the city or county. Many in ${county} start requiring one at about 4 feet, measured from the bottom of the footing, while Forsyth County uses 6 feet. A wall that supports a driveway, pool, building or steep slope can need one at any height.`;
+};
+
 const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
   driveway: (city, county) => [
     {
       q: `How much does a paver driveway cost in ${city}?`,
-      a: `The estimate depends on driveway size, material and pattern, demolition, site access, grading and drainage needs. A site review is the best way to understand the scope for a ${city} property.`,
+      a: `Concrete paver driveways usually run ${PRICES.drivewayPavers} per square foot installed, or about $10,800 to $16,800 for 600 square feet. Removing an old driveway, drainage work and steep slopes are extra. We measure your ${city} property for free and put the price in writing.`,
     },
     {
       q: 'What should I compare when choosing driveway pavers?',
@@ -31,7 +40,7 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
     },
     {
       q: `How are paver driveways planned for ${county} soil and drainage?`,
-      a: 'The approach depends on the property. Grade, soil, water flow, existing paving and intended vehicle use should be reviewed before deciding on excavation depth, base materials and surface slope.',
+      a: 'The industry association recommends at least 6 inches of compacted stone base under a residential driveway in ideal conditions, and more where the soil is weak or drains poorly, as red clay often does. We check the slope, soil and runoff on site before setting the depth.',
     },
     {
       q: 'Can existing concrete be replaced with pavers?',
@@ -41,7 +50,7 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
   patio: (city, county) => [
     {
       q: `How much does a paver patio cost in ${city}?`,
-      a: `Cost depends on patio size, material, access, grading and details such as steps, borders or seating walls. Discuss how you plan to use the space so the estimate reflects the right scope for your ${city} property.`,
+      a: `A concrete paver patio usually runs ${PRICES.patioPavers} per square foot installed, and travertine ${PRICES.travertine}. A 400 square foot paver patio is about $6,400 to $10,400. Steps, walls, grading and tight access add to that. We measure your ${city} yard for free and give you a written price.`,
     },
     {
       q: 'Which patio material should I choose?',
@@ -59,7 +68,7 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
   wall: (city, county) => [
     {
       q: `Do I need a permit for a retaining wall in ${city}?`,
-      a: `Requirements depend on the wall and the local jurisdiction in ${county}. Confirm current permit, engineering and property-line requirements with the relevant city or county before work begins.`,
+      a: `${wallPermit(city, county)}`,
     },
     {
       q: 'What should be considered when planning a retaining wall?',
@@ -67,7 +76,7 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
     },
     {
       q: `How much does a retaining wall cost in ${city}?`,
-      a: 'Cost depends on the wall dimensions, selected system, site access, excavation, drainage and any engineering or approvals required. An estimate starts with understanding the grade and property conditions.',
+      a: 'Walls are priced by the square foot of face: length times height. Published Atlanta estimates run from about $20 per square foot for a low block wall to $140 for a tall, reinforced one. Height, drainage, access and any engineering decide where yours lands, so the real number comes from a site visit.',
     },
     {
       q: 'Can a retaining wall give me a flat, usable backyard?',
@@ -95,7 +104,11 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
   pool: (city) => [
     {
       q: 'Are travertine pool decks hot to walk on?',
-      a: 'Surface temperature varies with color, finish, sun exposure and weather. Compare samples outdoors and consider texture, care and comfort alongside appearance.',
+      a: 'Light travertine stays cooler underfoot than dark concrete or dark pavers, though any surface warms up in direct July sun. Put samples outside for an afternoon and stand on them before you choose.',
+    },
+    {
+      q: `How much does a paver pool deck cost in ${city}?`,
+      a: `Travertine pool decks usually run ${PRICES.travertine} per square foot installed, and concrete pavers ${PRICES.patioPavers}. Removing the old deck, replacing the coping and adding drains are priced separately.`,
     },
     {
       q: `Can you replace a cracked concrete pool deck in ${city}?`,
@@ -116,12 +129,16 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
       a: `AGS lists outdoor fireplaces and fire features among its masonry services in the ${city} area. Share your preferred fuel, location and whether the feature is part of a larger patio project when requesting an estimate.`,
     },
     {
-      q: 'Gas or wood-burning — which is better?',
+      q: `How much does an outdoor fireplace or fire pit cost in ${city}?`,
+      a: `A stone fire pit usually costs ${PRICES.firePit}. A custom masonry fireplace runs ${PRICES.fireplace}, because it needs a concrete footing and a chimney. Gas lines and larger stone surrounds add to both.`,
+    },
+    {
+      q: 'Gas or wood-burning: which is better?',
       a: 'Gas and wood features differ in operation, utility needs, upkeep and local requirements. Review manufacturer guidance and check local rules and HOA restrictions before choosing.',
     },
     {
       q: 'Does an outdoor fireplace need a foundation?',
-      a: 'A masonry fireplace needs support designed for its weight and site conditions. The footing and any approvals should be determined as part of the project plan.',
+      a: 'Yes. A masonry fireplace weighs several tons and needs a reinforced concrete footing. A fire pit is much lighter and can usually sit on a compacted stone base.',
     },
     {
       q: 'How long does it take to build an outdoor fireplace?',
@@ -136,6 +153,10 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
     {
       q: 'Composite or wood decking?',
       a: 'Compare purchase cost, appearance, maintenance, warranties and the manufacturer’s installation requirements. Conditions at your property and how you use the deck can help guide the choice.',
+    },
+    {
+      q: `How much does a deck cost in ${city}?`,
+      a: `Plan on ${PRICES.woodDeck} per square foot for pressure-treated wood and ${PRICES.compositeDeck} for composite, installed. Height, stairs and railings change the total. For low doors, compare it with a raised paver patio.`,
     },
     {
       q: 'Do I need a permit for a new deck?',
@@ -154,6 +175,10 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
     {
       q: `Can you add stone veneer to my house exterior in ${city}?`,
       a: `AGS installs stone veneer for exterior and outdoor features in the ${city} area. The existing wall, substrate, moisture management and selected product should be reviewed before work is scoped.`,
+    },
+    {
+      q: `How much does stone veneer cost in ${city}?`,
+      a: `Manufactured stone veneer usually runs ${PRICES.manufacturedVeneer} per square foot installed, and natural thin stone ${PRICES.naturalVeneer}. Corners, scaffolding and painted or framed walls that need lath raise the price.`,
     },
     {
       q: 'How long does stone veneer last?',
@@ -193,7 +218,7 @@ const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
     },
     {
       q: 'How much does a hardscape project cost?',
-      a: 'Cost depends on dimensions, materials, site access, demolition, grading, drainage and any required engineering or approvals. Request an estimate with your city and project details.',
+      a: `As a guide, paver patios run ${PRICES.patioPavers} per square foot installed, paver driveways ${PRICES.drivewayPavers} and travertine ${PRICES.travertine}. Demolition, drainage and slope add to that. The on-site estimate is free and in writing.`,
     },
     {
       q: 'What happens during an estimate discussion?',

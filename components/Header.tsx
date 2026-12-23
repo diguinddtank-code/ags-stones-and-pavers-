@@ -90,7 +90,7 @@ export const Header: React.FC<HeaderProps> = ({ isHidden = false, forceSolid = f
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <a href="/" className="z-50 flex shrink-0 items-center" aria-label={`${BUSINESS.name} home`}>
             <img
-              src="https://i.imgur.com/DkMxLum.png"
+              src="/brand/ags-logo.png"
               alt="AGS Stones and Pavers"
               width={120}
               height={48}

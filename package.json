@@ -7,7 +7,8 @@
     "dev": "tsx server.ts",
     "build": "node scripts/optimize-images.mjs && vite build && vite build --ssr entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs && esbuild server.ts --bundle --platform=node --format=cjs --packages=external --sourcemap --outfile=dist/server.cjs",
     "start": "node dist/server.cjs",
-    "preview": "npm run build && npm start"
+    "preview": "npm run build && npm start",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.37.0",

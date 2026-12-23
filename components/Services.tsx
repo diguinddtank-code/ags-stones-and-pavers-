@@ -12,7 +12,7 @@ const services: ServiceItem[] = [
     title: 'Driveway Pavers',
     description: 'Interlocking paver driveways planned around your home, vehicle use and site conditions.',
     icon: <LayoutGrid className="w-5 h-5" />,
-    image: 'https://i.imgur.com/by6FzIkl.webp',
+    image: '/images/service-hero-driveway.webp',
     benefits: [
       'Vehicle-ready base planning',
       'Permeable and standard paver options',
@@ -28,7 +28,7 @@ const services: ServiceItem[] = [
     title: 'Outdoor Patio Builders',
     description: 'Paver and natural stone patios planned for dining, relaxing and everyday outdoor use.',
     icon: <Utensils className="w-5 h-5" />,
-    image: 'https://i.imgur.com/SIBIdiFl.webp',
+    image: '/images/project-patio-pergola.webp',
     benefits: [
       'Outdoor dining layouts',
       'Paver and natural stone choices',
@@ -44,7 +44,7 @@ const services: ServiceItem[] = [
     title: 'Retaining Wall Installation',
     description: 'Retaining wall projects planned with attention to grade, drainage, access and how the yard needs to work.',
     icon: <Layers className="w-5 h-5" />,
-    image: 'https://i.imgur.com/dZstK86l.webp',
+    image: '/images/project-retaining-wall-steps.webp',
     benefits: [
       'Slope and grade planning',
       'Wall system options',
@@ -60,7 +60,7 @@ const services: ServiceItem[] = [
     title: 'Masonry & Fireplaces',
     description: 'Stonework for outdoor kitchens, fireplaces, fire features, columns and architectural details.',
     icon: <Flame className="w-5 h-5" />,
-    image: 'https://i.imgur.com/G2N5Chsl.webp',
+    image: '/images/project-outdoor-fireplace.webp',
     benefits: [
       'Outdoor fire features',
       'Stone veneer and masonry',
@@ -76,7 +76,7 @@ const services: ServiceItem[] = [
     title: 'Deck Builders',
     description: 'Decks designed to connect with patios, steps and the rest of your outdoor space.',
     icon: <Hammer className="w-5 h-5" />,
-    image: 'https://i.imgur.com/6f4H9fLl.webp',
+    image: '/images/project-deck-living.webp',
     benefits: [
       'Wood and composite options',
       'Deck and patio transitions',
@@ -92,7 +92,7 @@ const services: ServiceItem[] = [
     title: 'Pool Deck Pavers',
     description: 'Paver and natural stone pool surrounds with coordinated coping and clear transitions.',
     icon: <Waves className="w-5 h-5" />,
-    image: 'https://i.imgur.com/vEHS8LGl.webp',
+    image: '/images/project-pool-surround.webp',
     benefits: [
       'Paver and stone options',
       'Pool coping choices',

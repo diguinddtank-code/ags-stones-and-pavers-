@@ -10,9 +10,10 @@ export interface SiteRoute {
   changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly';
   priority: number;
   lastmod?: string;
+  image?: string;
 }
 
-const LAST_UPDATED = '2026-11-21';
+const LAST_UPDATED = '2026-12-23';
 
 export const getSiteRoutes = (): SiteRoute[] => {
   const staticRoutes: SiteRoute[] = [
@@ -48,6 +49,7 @@ export const getSiteRoutes = (): SiteRoute[] => {
     changefreq: 'monthly',
     priority: 0.7,
     lastmod: p.dateModified,
+    image: p.image,
   }));
 
   return [...staticRoutes, ...coreRoutes, ...handWrittenLocal, ...generatedLocal, ...blogRoutes].map((r) => ({

@@ -23,5 +23,11 @@ Run `git remote -v` before any commit/push and confirm it matches. Commit/push o
   - hand-written local pages at `/:id` (`serviceDataDb` + `pageMeta` in `lib/serviceFaqs.ts`);
   - generated service × city pages at `/:prefix-:city-ga` (`lib/localPages.ts`, cities in `lib/cities.ts`).
   - Unknown slugs render a real 404 (no soft-404s).
-- Blog: `lib/blogData.tsx` (posts with key takeaways + FAQs), pages `BlogIndexPage` / `BlogPostPage`.
+- Blog: `lib/blogData.tsx` + `lib/blogPostsDecember.tsx` (posts), `lib/blogSeo.ts` (search title, description, short answer of older posts),
+  `lib/blogBlocks.tsx` (article components). Every post needs `seoTitle` (~60 characters), `metaDescription`, `quickAnswer`, FAQs and `sources` when it states outside facts.
+- `lib/llms.ts` writes `llms.txt`, `llms-full.txt`, `feed.xml`, `geo.json` and `location.json` at build time. Never add them to `public/` by hand.
+- `lib/pricing.ts` holds the price ranges used in the service FAQs; `lib/cities.ts` holds the sourced retaining wall permit rule per city.
+- No ratings or review counts in schema or text without a source the owner confirmed.
+- After a deploy: `npm run indexnow` tells Bing (used by Copilot and ChatGPT search) which pages changed.
+- Icons: `node scripts/make-icons.mjs` rebuilds the favicon set from `public/brand/icon-1024.png`.
 - `vercel.json`: `cleanUrls`, no trailing slash, 301s from generated slugs to hand-written pages that cover the same service + city.

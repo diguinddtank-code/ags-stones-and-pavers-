@@ -4,14 +4,28 @@
     {
       "name": "ags-dev",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3010
     },
     {
       "name": "ags-prod",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["start"],
+      "runtimeArgs": [
+        "start"
+      ],
       "port": 3000
+    },
+    {
+      "name": "ags-dist",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "process.env.NODE_ENV='production';process.env.PORT='3005';require('./dist/server.cjs')"
+      ],
+      "port": 3005
     }
   ]
 }

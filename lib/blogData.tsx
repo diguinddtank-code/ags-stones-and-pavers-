@@ -1,5 +1,7 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { P, H2, H3, L, Steps, Callout, Table, UL } from './blogBlocks';
+import { decemberPosts } from './blogPostsDecember';
+import { blogSeo } from './blogSeo';
 
 export interface BlogFaq {
   q: string;
@@ -21,80 +23,16 @@ export interface BlogPost {
   faqs: BlogFaq[];
   relatedServices: { name: string; path: string }[];
   content: React.ReactNode;
+  /** <title> for search results (the site name is added after it). */
+  seoTitle?: string;
+  metaDescription?: string;
+  /** Two or three sentences that answer the title, shown first on the page. */
+  quickAnswer?: string;
+  /** Outside sources the facts come from, listed at the end of the guide. */
+  sources?: { name: string; url: string }[];
 }
 
-// --- Small typographic helpers so every article shares the site's type scale ---
-const P: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <p className="text-gray-700 text-base md:text-lg leading-relaxed mb-6">{children}</p>
-);
-const H2: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h2 className="font-serif text-2xl sm:text-3xl text-brand-dark font-bold mt-12 mb-5 pb-2 border-b border-gray-100">
-    {children}
-  </h2>
-);
-const H3: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h3 className="font-serif text-xl text-brand-dark font-bold mt-8 mb-3">{children}</h3>
-);
-const L: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
-  <Link to={to} className="text-brand-gold font-semibold hover:underline">
-    {children}
-  </Link>
-);
-const Steps: React.FC<{ items: { title: string; text: React.ReactNode }[] }> = ({ items }) => (
-  <div className="space-y-5 my-8">
-    {items.map((s, i) => (
-      <div key={s.title} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-5 items-start">
-        <span className="flex-shrink-0 w-10 h-10 rounded-full bg-brand-gold text-white font-bold font-serif flex items-center justify-center shadow-md">
-          {i + 1}
-        </span>
-        <div>
-          <h3 className="text-lg font-bold text-brand-dark mb-2">{s.title}</h3>
-          <p className="text-gray-600 text-sm sm:text-base leading-relaxed m-0">{s.text}</p>
-        </div>
-      </div>
-    ))}
-  </div>
-);
-const Callout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="my-8 bg-brand-dark text-white rounded-2xl p-6 border-l-4 border-brand-gold">
-    <p className="text-brand-gold text-xs font-bold uppercase tracking-widest mb-2">{title}</p>
-    <p className="text-gray-300 leading-relaxed m-0">{children}</p>
-  </div>
-);
-const Table: React.FC<{ head: string[]; rows: string[][] }> = ({ head, rows }) => (
-  <div className="my-8 overflow-x-auto rounded-2xl border border-gray-100">
-    <table className="w-full text-sm text-left">
-      <thead className="bg-slate-50 text-brand-dark">
-        <tr>
-          {head.map((h) => (
-            <th key={h} className="px-4 py-3 font-bold uppercase tracking-wider text-xs">{h}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r[0]} className="border-t border-gray-100">
-            {r.map((c, i) => (
-              <td key={i} className={`px-4 py-3 ${i === 0 ? 'font-semibold text-brand-dark' : 'text-gray-600'}`}>{c}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  </div>
-);
-const UL: React.FC<{ items: React.ReactNode[] }> = ({ items }) => (
-  <ul className="my-6 space-y-3">
-    {items.map((it, i) => (
-      <li key={i} className="flex items-start gap-3 text-gray-700 leading-relaxed">
-        <span className="mt-2 w-2 h-2 rounded-full bg-brand-gold flex-shrink-0" />
-        <span>{it}</span>
-      </li>
-    ))}
-  </ul>
-);
-
-export const blogPosts: BlogPost[] = [
+const earlierPosts: BlogPost[] = [
   {
     slug: 'natural-vs-manufactured-stone-veneer-atlanta',
     title: 'Natural vs. Manufactured Stone Veneer in Atlanta: Cost, Brick Coverage & Moisture Rules',
@@ -1220,14 +1158,14 @@ export const blogPosts: BlogPost[] = [
     badge: 'Permits & HOA Guide',
     category: 'Planning',
     datePublished: '2026-10-24',
-    dateModified: '2026-10-24',
+    dateModified: '2026-12-23',
     readTime: '9 min read',
     image: '/images/hardscape-permit-guide-atlanta.jpg',
     alt: 'Instructional architectural diagram showing property lines, setback rules, retaining wall height limits under 4 feet, and city permit checklist for Metro Atlanta',
     excerpt:
-      'Wondering if your new hardscape project requires a building permit or HOA sign-off in Fulton or Gwinnett? Here is the exact breakdown of the 4-foot retaining wall rule, impervious surface limits, HOA architectural committee packages, and Georgia drainage laws.',
+      'Wondering if your new hardscape project requires a building permit or HOA sign-off in Fulton or Gwinnett? Here is how the retaining wall height rule changes from city to city, plus, impervious surface limits, HOA architectural committee packages, and Georgia drainage laws.',
     keyTakeaways: [
-      'The 4-Foot Wall Rule: Retaining walls under 4 feet of exposed height rarely require a building permit in Georgia, while walls 4 feet or higher require engineered drawings and municipal permits.',
+      'There is no single statewide wall rule. Most Metro Atlanta cities start requiring a permit at about 4 feet, measured from the bottom of the footing; Forsyth County uses 6 feet.',
       'Ground-level paver patios without footings or roof structures typically bypass building permits, but they must comply with your city impervious surface lot coverage limits.',
       'Permeable pavers can save your project if your property is close to the city impervious surface cap in Alpharetta, Sandy Springs, or Atlanta.',
       'Georgia drainage law prohibits concentrating or diverting stormwater onto neighboring properties. Proper grading and drainage pipes are essential.',
@@ -1236,11 +1174,11 @@ export const blogPosts: BlogPost[] = [
     faqs: [
       {
         q: 'How tall can a retaining wall be in Georgia without a building permit?',
-        a: 'In most Metro Atlanta municipalities (including Alpharetta, Johns Creek, Roswell, Duluth, and Fulton County), retaining walls under 4 feet measured from the bottom of the footing to the top of the wall do not require a permit. Walls 4 feet and taller, or any wall supporting an uphill slope, driveway, or structure (a surcharge load), require an engineered plan stamped by a Georgia Professional Engineer (PE) and a city building permit.',
+        a: 'It depends on the city or county. Sandy Springs generally does not require a permit for a wall of 4 feet or less, measured from the bottom of the footing, that carries no surcharge. Johns Creek lists walls 48 inches or higher as needing a permit. Forsyth County uses 6 feet. A wall that supports a driveway, pool, building or steep slope can need a permit at any height, so confirm with the office that covers your address.',
       },
       {
         q: 'Do I need a permit to install a paver patio in my backyard?',
-        a: 'Uncovered, ground-level paver patios generally do not require a standard structural building permit. However, your city zoning department tracks "impervious surface coverage." In cities like Sandy Springs, Alpharetta, and Atlanta, exceeding your lot coverage limit (often 30% to 50%) requires a zoning variance or the use of engineered permeable pavers that allow rainwater to infiltrate the sub-base.',
+        a: 'Uncovered, ground-level paver patios generally do not require a standard structural building permit. However, your city zoning department tracks "impervious surface coverage." In cities like Sandy Springs, Alpharetta, and Atlanta, exceeding your lot coverage limit requires a zoning variance or the use of engineered permeable pavers that allow rainwater to infiltrate the sub-base.',
       },
       {
         q: 'What happens if I build a retaining wall or patio without HOA approval?',
@@ -1262,6 +1200,12 @@ export const blogPosts: BlogPost[] = [
       { name: '3D Landscape & Hardscape Design', path: '/service/landscape-design' },
       { name: 'Masonry & Fireplaces', path: '/service/masonry-fireplaces' },
     ],
+    sources: [
+      { name: 'City of Sandy Springs: Retaining Wall Permits', url: 'https://www.sandyspringsga.gov/retaining-wall-permits' },
+      { name: 'City of Johns Creek: Do I Need a Permit?', url: 'https://johnscreekga.gov/departments/community-development/building-permitting/do-i-need-a-permit' },
+      { name: 'Fulton County: Retaining Walls', url: 'https://www.fultoncountyga.gov/Inside-Fulton-County/Fulton-County-Departments/Public-Works/Planning-Zoning-and-Permitting/Permits-and-Plan-Review/Permits-Forms-and-Process/Retaining-Walls' },
+      { name: 'Forsyth County: Permitting', url: 'https://www.forsythco.com/DepartmentsOffices/BuildingLicensing/Permitting' },
+    ],
     content: (
       <>
         <P>
@@ -1276,26 +1220,37 @@ export const blogPosts: BlogPost[] = [
           to design a compliant, long-lasting project across Duluth, Alpharetta, Johns Creek, Roswell, Milton, and beyond.
         </P>
 
-        <H2>1. The Universal Georgia 4-Foot Retaining Wall Rule</H2>
+        <H2>1. Retaining Wall Height Rules, City by City</H2>
         <P>
           Metro Atlanta sits on rolling Piedmont hills and dense red clay. Nearly every home in North Fulton, Gwinnett,
           and Cobb needs retaining walls to carve out a level driveway or flat backyard entertaining space.
           However, retaining walls are structural earth-retention systems, not simple landscaping borders.
         </P>
         <P>
-          Under the International Residential Code (IRC Section R404.4) as adopted across Georgia:
+          The height that triggers a permit is set locally. Most places measure from the bottom of the footing to the top of
+          the wall, so the buried part counts. These are the rules we found on official city and county pages in December 2026:
         </P>
-        <UL
-          items={[
-            <><strong>Walls Under 4 Feet:</strong> Generally do not require a building permit or engineering calculations, provided the retained earth is level and supports no structural loads.</>,
-            <><strong>Walls 4 Feet or Higher:</strong> Must be engineered. Measuring from the bottom of the compacted footing to the top of the wall cap, any wall reaching 48 inches requires calculations stamped by a Georgia-licensed Professional Engineer (PE) and a municipal building permit.</>,
-            <><strong>Surcharge Loads (Any Height):</strong> If a 3-foot wall supports a driveway, swimming pool, parking pad, or steep slope above it, city inspectors often treat it as a load-bearing structure requiring engineered drawings.</>,
+        <Table
+          head={['City or county', 'When a wall needs a permit', 'When it needs an engineer']}
+          rows={[
+            ['Sandy Springs', 'Over 4 ft, or any height with a surcharge', '6 ft or taller'],
+            ['Johns Creek', '48 inches or higher', 'Ask the city'],
+            ['Roswell', 'Ask the city', 'Over 4 ft, footing to top'],
+            ['Fulton County (unincorporated)', '4 to 6 ft: owner certification accepted', 'Over 6 ft'],
+            ['Forsyth County', 'Over 6 ft', 'Over 6 ft'],
+            ['DeKalb County', '4 ft or more, or any height with a surcharge', 'Ask the county'],
+            ['Acworth', 'Over 4 ft at any point', 'Ask the city'],
           ]}
         />
+        <P>
+          A surcharge is extra weight above the wall, such as a driveway, a pool, a building or a steep slope. We did not find
+          a published height for Alpharetta, Milton, Duluth, Marietta or Smyrna, so call the building department before you
+          plan around a number. Rules also change; treat this table as a starting point.
+        </P>
         <Callout title="Contractor Pro-Tip for Sloped Lots">
-          If your backyard has an aggressive drop, terracing two 3-foot retaining walls spaced at least 6 feet apart is often
-          far more cost-effective than building a single 6-foot engineered wall. It eliminates the need for expensive structural
-          engineering review, softens the visual profile, and creates beautiful stepped planter tiers for lighting and greenery.
+          If your backyard has an aggressive drop, terracing two 3-foot retaining walls is often
+          more cost-effective than building a single 6-foot wall. Some cities add the heights of walls built close together, so
+          confirm the spacing first. Terracing also softens the visual profile, and creates beautiful stepped planter tiers for lighting and greenery.
         </Callout>
 
         <H2>2. Ground-Level Paver Patios: Permits vs. Impervious Surface Limits</H2>
@@ -1313,17 +1268,10 @@ export const blogPosts: BlogPost[] = [
           that can be covered by hard surfaces (roofs, concrete driveways, sheds, and walkways). The goal is to prevent
           overwhelming municipal stormwater culverts during Georgia cloudbursts.
         </P>
-        <Table
-          head={['City / Jurisdiction', 'Typical Impervious Limit', 'Permeable Paver Credit Available?']}
-          rows={[
-            ['City of Alpharetta', 'Varies by zoning (typically 40% - 50%)', 'Yes - PICP systems receive credit'],
-            ['City of Sandy Springs', 'Strict 30% - 40% based on zoning', 'Yes - Engineered permeable systems allowed'],
-            ['City of Johns Creek', 'Typically 35% - 45% of total lot', 'Yes - Allows reduced runoff calculations'],
-            ['City of Roswell', '30% - 45% based on residential tier', 'Yes - Promotes low-impact green infrastructure'],
-            ['City of Duluth / Gwinnett', 'Typically 40% - 50% for standard lots', 'Yes - Accepted for stormwater mitigation'],
-            ['City of Atlanta', 'Varies by district (R-1 to R-5: 25% - 50%)', 'Yes - Recognized under green infrastructure ordinances'],
-          ]}
-        />
+        <P>
+          The limit depends on your zoning district, not just your city, so two houses a mile apart can have different numbers.
+          Ask the zoning office for the lot coverage limit at your address, and whether permeable pavers earn a credit.
+        </P>
         <P>
           If your proposed 500-square-foot patio pushes your total hardscape over the city threshold, standard poured concrete
           will likely fail the zoning check. The solution? <strong>Permeable Interlocking Concrete Pavers (PICP)</strong>.
@@ -1442,7 +1390,7 @@ export const blogPosts: BlogPost[] = [
 
         <H2>Summary: Getting Started on the Right Foot</H2>
         <P>
-          Hardscape projects in Metro Atlanta do not have to be complicated. By adhering to the 4-foot retaining wall rule,
+          Hardscape projects in Metro Atlanta do not have to be complicated. By checking the wall height rule for your address,
           respecting your city impervious surface caps, planning proper drainage, and submitting clean HOA paperwork, you can
           transform your outdoor living space with complete peace of mind.
         </P>
@@ -1464,7 +1412,7 @@ export const blogPosts: BlogPost[] = [
     badge: 'Cost Guide',
     category: 'Cost Guides',
     datePublished: '2026-09-26',
-    dateModified: '2026-09-26',
+    dateModified: '2026-12-23',
     readTime: '8 min read',
     image: '/images/service-hero-patio.webp',
     alt: 'Finished backyard paver patio with outdoor seating in Metro Atlanta',
@@ -1511,6 +1459,23 @@ export const blogPosts: BlogPost[] = [
         <P>
           If you already know what you want, the fastest way to get a real number is a{' '}
           <L to="/quote">free on-site estimate</L>. If you are still planning, keep reading.
+        </P>
+
+        <H2>Paver Prices per Square Foot in Atlanta</H2>
+        <Table
+          head={['Surface', 'Typical installed price per sq ft', 'Best for']}
+          rows={[
+            ['Concrete pavers, modular pattern', '$16 – $26', 'Patios and fire pit areas'],
+            ['Concrete pavers, herringbone', '$18 – $28', 'Driveways'],
+            ['Permeable pavers', '$22 – $32', 'Lots near a coverage limit'],
+            ['Travertine, French pattern', '$24 – $38', 'Pool decks and verandas'],
+            ['Raised paver patio', '$32 – $55', 'Back doors 1 to 4 ft above the yard'],
+          ]}
+        />
+        <P>
+          These are planning ranges, not a quote. For totals by size, see our{' '}
+          <L to="/blog/paver-driveway-cost-atlanta">paver driveway cost guide</L> and{' '}
+          <L to="/blog/retaining-wall-cost-atlanta">retaining wall cost guide</L>.
         </P>
 
         <H2>The 6 Factors That Drive Paver Pricing</H2>
@@ -2098,6 +2063,19 @@ export const blogPosts: BlogPost[] = [
     ),
   },
 ];
+
+export const blogPosts: BlogPost[] = [...decemberPosts, ...earlierPosts].map((p) => ({ ...blogSeo[p.slug], ...p }));
+
+/** Guides closest to this one: shared services first, then the same category. */
+export const relatedPosts = (post: BlogPost, count = 3) => {
+  const paths = new Set(post.relatedServices.map((r) => r.path));
+  const score = (p: BlogPost) =>
+    p.relatedServices.filter((r) => paths.has(r.path)).length * 2 + (p.category === post.category ? 1 : 0);
+  return blogPosts
+    .filter((p) => p.slug !== post.slug)
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, count);
+};
 
 export const blogPostBySlug = (slug: string) => blogPosts.find((p) => p.slug === slug);
 

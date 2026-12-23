@@ -8,6 +8,7 @@ import App from './App';
 export { getSiteRoutes } from './lib/routes';
 export { SITE_URL } from './lib/business';
 export { localRedirects } from './lib/localPages';
+export { machineFiles } from './lib/llms';
 
 /**
  * Renders one route to HTML at build time. `prerender` (unlike renderToString)

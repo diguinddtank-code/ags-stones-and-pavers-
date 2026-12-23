@@ -105,8 +105,8 @@ const Home: React.FC = () => {
   return (
     <div className="font-sans antialiased text-brand-dark bg-slate-50 pb-24 md:pb-0">
       <SEO
-        title="Paver Contractor Atlanta | Driveways, Patios & Retaining Walls | AGS Stones"
-        description="Licensed paver contractor based in Duluth, serving Metro Atlanta. Paver driveways, patio installation, retaining walls, pool decks and outdoor kitchens by in-house crews. Free on-site estimates."
+        title="Paver Contractor Atlanta | Driveways & Patios | AGS Stones"
+        description="Licensed paver contractor in Duluth, GA, serving Metro Atlanta. Paver driveways, patios, retaining walls and pool decks by our own crews. Free estimates."
         canonicalPath="/"
       />
       <Header isHidden={isServiceModalOpen} />
