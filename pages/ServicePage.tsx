@@ -180,7 +180,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ idOverride, scope = 'r
     .map((p) => ({ name: p!.title, path: `/blog/${p!.slug}` }));
 
   return (
-    <div className="bg-white min-h-screen relative flex flex-col">
+    <div className="bg-paper min-h-screen relative flex flex-col">
       <SEO
         title={title}
         description={description}
@@ -194,6 +194,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ idOverride, scope = 'r
       <main className="flex-grow">
         <ServiceDynamicContent
           data={{ ...data, ...pageCopy, heroImage, heroTitle: adLanding?.heroTitle }}
+          showWallBuild={kind === 'wall'}
           fieldworkSection={<ServiceFieldworkSection kind={kind} />}
           extraSections={
             <>

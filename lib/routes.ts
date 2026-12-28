@@ -13,7 +13,7 @@ export interface SiteRoute {
   image?: string;
 }
 
-const LAST_UPDATED = '2026-12-23';
+const LAST_UPDATED = '2026-12-28';
 
 export const getSiteRoutes = (): SiteRoute[] => {
   const staticRoutes: SiteRoute[] = [
@@ -23,7 +23,7 @@ export const getSiteRoutes = (): SiteRoute[] => {
     { path: '/quote', changefreq: 'monthly', priority: 0.9 },
     { path: '/about-us', changefreq: 'monthly', priority: 0.8 },
     { path: '/blog', changefreq: 'weekly', priority: 0.8 },
-    { path: '/design-your-yard', changefreq: 'monthly', priority: 0.7 },
+    { path: '/design-your-yard', changefreq: 'monthly', priority: 0.8, image: '/images/studio/share.jpg' },
     { path: '/privacy-policy', changefreq: 'yearly', priority: 0.3 },
     { path: '/terms-of-service', changefreq: 'yearly', priority: 0.3 },
   ];

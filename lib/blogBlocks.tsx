@@ -6,12 +6,12 @@ export const P: React.FC<{ children: React.ReactNode }> = ({ children }) => (
   <p className="text-gray-700 text-base md:text-lg leading-relaxed mb-6">{children}</p>
 );
 export const H2: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h2 className="font-serif text-2xl sm:text-3xl text-brand-dark font-bold mt-12 mb-5 pb-2 border-b border-gray-100">
+  <h2 className="font-serif text-[2rem] sm:text-[2.6rem] uppercase leading-[0.95] text-brand-dark font-bold mt-14 mb-5">
     {children}
   </h2>
 );
 export const H3: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <h3 className="font-serif text-xl text-brand-dark font-bold mt-8 mb-3">{children}</h3>
+  <h3 className="font-serif text-[1.7rem] leading-[1] text-brand-dark font-bold mt-9 mb-3">{children}</h3>
 );
 export const L: React.FC<{ to: string; children: React.ReactNode }> = ({ to, children }) => (
   <Link to={to} className="text-brand-gold font-semibold hover:underline">
@@ -19,39 +19,39 @@ export const L: React.FC<{ to: string; children: React.ReactNode }> = ({ to, chi
   </Link>
 );
 export const Steps: React.FC<{ items: { title: string; text: React.ReactNode }[] }> = ({ items }) => (
-  <div className="space-y-5 my-8">
+  <div className="my-8 border-t-2 border-soot">
     {items.map((s, i) => (
-      <div key={s.title} className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col sm:flex-row gap-5 items-start">
-        <span className="flex-shrink-0 w-10 h-10 rounded-full bg-brand-gold text-white font-bold font-serif flex items-center justify-center shadow-md">
+      <div key={s.title} className="grid grid-cols-[2.5rem_1fr] gap-3 border-b border-joint py-5">
+        <span className="font-serif text-4xl font-bold leading-[0.9] text-clay">
           {i + 1}
         </span>
         <div>
-          <h3 className="text-lg font-bold text-brand-dark mb-2">{s.title}</h3>
-          <p className="text-gray-600 text-sm sm:text-base leading-relaxed m-0">{s.text}</p>
+          <h3 className="font-serif text-2xl leading-none font-bold text-brand-dark mb-2">{s.title}</h3>
+          <p className="text-gray-600 leading-relaxed m-0">{s.text}</p>
         </div>
       </div>
     ))}
   </div>
 );
 export const Callout: React.FC<{ title: string; children: React.ReactNode }> = ({ title, children }) => (
-  <div className="my-8 bg-brand-dark text-white rounded-2xl p-6 border-l-4 border-brand-gold">
-    <p className="text-brand-gold text-xs font-bold uppercase tracking-widest mb-2">{title}</p>
+  <div className="my-8 bg-brand-dark text-white p-6 sm:p-7">
+    <p className="font-serif text-2xl leading-none text-brand-gold mb-3">{title}</p>
     <p className="text-gray-300 leading-relaxed m-0">{children}</p>
   </div>
 );
 export const Table: React.FC<{ head: string[]; rows: string[][] }> = ({ head, rows }) => (
-  <div className="my-8 overflow-x-auto rounded-2xl border border-gray-100">
-    <table className="w-full text-sm text-left">
-      <thead className="bg-slate-50 text-brand-dark">
+  <div className="my-8 overflow-x-auto border-y-2 border-soot">
+    <table className="w-full text-[15px] text-left">
+      <thead className="bg-[#e4dccd] text-brand-dark">
         <tr>
           {head.map((h) => (
-            <th key={h} className="px-4 py-3 font-bold uppercase tracking-wider text-xs">{h}</th>
+            <th key={h} className="px-4 py-3 font-semibold">{h}</th>
           ))}
         </tr>
       </thead>
       <tbody>
         {rows.map((r) => (
-          <tr key={r[0]} className="border-t border-gray-100">
+          <tr key={r[0]} className="border-t border-joint">
             {r.map((c, i) => (
               <td key={i} className={`px-4 py-3 ${i === 0 ? 'font-semibold text-brand-dark' : 'text-gray-600'}`}>{c}</td>
             ))}
@@ -65,7 +65,7 @@ export const UL: React.FC<{ items: React.ReactNode[] }> = ({ items }) => (
   <ul className="my-6 space-y-3">
     {items.map((it, i) => (
       <li key={i} className="flex items-start gap-3 text-gray-700 leading-relaxed">
-        <span className="mt-2 w-2 h-2 rounded-full bg-brand-gold flex-shrink-0" />
+        <span className="mt-[0.6em] h-[7px] w-[14px] bg-brand-gold flex-shrink-0" />
         <span>{it}</span>
       </li>
     ))}

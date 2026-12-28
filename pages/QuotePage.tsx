@@ -1,25 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  ArrowRight,
-  Armchair,
-  Check,
-  CheckCircle2,
-  ClipboardCheck,
-  Clock,
-  Flame,
-  HardHat,
-  Layers,
-  LayoutGrid,
-  Loader2,
-  Lock,
-  MapPin,
-  Phone,
-  Ruler,
-  ShieldCheck,
-  Hammer,
-  Waves,
-} from 'lucide-react';
+import { ArrowRight, Check, CheckCircle2, Clock, Loader2, Lock, Phone } from 'lucide-react';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { SEO } from '../components/SEO';
@@ -28,47 +9,59 @@ import { BUSINESS } from '../lib/business';
 import { trackLead } from '../lib/tracking';
 import { cities } from '../lib/cities';
 import { useReveal } from '../lib/useReveal';
+import { clearHandoff, readHandoff, type Handoff } from '../lib/yardDesign';
 
 // `id` is what gets sent to Web3Forms ("Selected Service: <id>") — keep these values as they are.
 const servicesOptions = [
-  { id: 'driveway', label: 'Driveway Pavers', icon: LayoutGrid },
-  { id: 'patio', label: 'Outdoor Patio', icon: Armchair },
-  { id: 'retaining', label: 'Retaining Wall', icon: Layers },
-  { id: 'pool', label: 'Pool Deck', icon: Waves },
-  { id: 'fire', label: 'Fire Features', icon: Flame },
-  { id: 'other', label: 'Other/Custom', icon: Hammer },
+  { id: 'driveway', label: 'Driveway Pavers' },
+  { id: 'patio', label: 'Outdoor Patio' },
+  { id: 'retaining', label: 'Retaining Wall' },
+  { id: 'pool', label: 'Pool Deck' },
+  { id: 'fire', label: 'Fire Features' },
+  { id: 'other', label: 'Other/Custom' },
 ];
 
 const inputClass =
-  'w-full rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-[15px] font-medium text-brand-dark placeholder-slate-400 outline-none transition-all focus:border-brand-gold focus:bg-white focus:ring-2 focus:ring-brand-gold/30';
-const labelClass = 'mb-1.5 block text-[13px] font-bold text-slate-700';
+  'w-full border border-joint bg-[#fbf9f4] p-3.5 text-base text-soot placeholder-slate-500 outline-none transition-colors focus:border-soot focus:bg-white focus:ring-1 focus:ring-soot';
+const labelClass = 'mb-1 block text-[15px] font-semibold text-soot';
 
 const PROMISES = ['We come out and measure', 'Written estimate', 'No obligation'];
 
 const NEXT_STEPS = [
   {
-    icon: Phone,
     title: 'We call you back',
     text: 'A quick conversation about what you want to build and a time that works for the site visit.',
   },
   {
-    icon: Ruler,
     title: 'We visit and measure',
     text: 'We walk the property with you, take measurements and look at grade, access and drainage.',
   },
   {
-    icon: ClipboardCheck,
     title: 'You get a written estimate',
     text: 'A clear scope and price in writing. Free, and no obligation to move forward.',
   },
 ];
 
 const TRUST = [
-  { icon: ShieldCheck, title: 'Licensed & insured', text: 'Georgia hardscape contractor' },
-  { icon: HardHat, title: 'In-house crews', text: 'No subcontractors on your project' },
-  { icon: MapPin, title: `Based in ${BUSINESS.address.city}, GA`, text: `${BUSINESS.address.street}` },
-  { icon: Clock, title: 'Office hours', text: BUSINESS.hours.display },
+  { title: 'Licensed & insured', text: 'Georgia hardscape contractor' },
+  { title: 'In-house crews', text: 'No subcontractors on your project' },
+  { title: `Based in ${BUSINESS.address.city}, GA`, text: `${BUSINESS.address.street}` },
+  { title: 'Office hours', text: BUSINESS.hours.display },
 ];
+
+/** Stores the picture of a 3D design (api/design-image.ts) and returns its address, or null: a request never waits long or fails because of it. */
+const storePicture = async (h: Handoff): Promise<string | null> => {
+  try {
+    const { designSheet } = await import('../lib/designSheet');
+    const sheet = await designSheet(h);
+    if (!sheet) return null;
+    const res = await fetch('/api/design-image', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: sheet, signal: AbortSignal.timeout(12000) });
+    const { url } = res.ok ? await res.json() : { url: null };
+    return typeof url === 'string' && url.startsWith('https://') ? url : null;
+  } catch {
+    return null;
+  }
+};
 
 export const QuotePage: React.FC = () => {
   const [selectedService, setSelectedService] = useState<string | null>(null);
@@ -76,11 +69,27 @@ export const QuotePage: React.FC = () => {
   const [isSuccess, setIsSuccess] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const asideRef = useRef<HTMLElement>(null);
+  // Design carried over from the 3D Yard Studio in this browser tab, if there is one.
+  const [handoff, setHandoff] = useState<Handoff | null>(null);
+  const pictureUrl = useRef<string | null>(null);
+  const detailsRef = useRef<HTMLTextAreaElement>(null);
   useReveal(asideRef);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    const h = readHandoff();
+    if (!h) return;
+    setHandoff(h);
+    setSelectedService(h.quoteId);
+    if (detailsRef.current && !detailsRef.current.value)
+      detailsRef.current.value = `${h.summary}\nOpen it in 3D: https://www.agsstonesandpavers.com/design-your-yard?design=${h.code}\n\nAnything else: `;
   }, []);
+  const dropHandoff = () => {
+    clearHandoff();
+    pictureUrl.current = null;
+    setHandoff(null);
+    if (detailsRef.current) detailsRef.current.value = '';
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -99,6 +108,10 @@ export const QuotePage: React.FC = () => {
     };
 
     try {
+      if (handoff?.image) {
+        pictureUrl.current ??= await storePicture(handoff);
+        if (pictureUrl.current) data.message = `Picture of the 3D design: ${pictureUrl.current}\n\n${data.message}`;
+      }
       const response = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         headers: {
@@ -126,7 +139,7 @@ export const QuotePage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#f5f2ec] font-sans text-brand-dark">
+    <div className="flex min-h-screen flex-col bg-[#f1ece2] font-sans text-brand-dark">
       <SEO
         title="Free Paver & Hardscape Estimate | AGS Stones and Pavers"
         description="Request a free on-site estimate for driveway pavers, patios, retaining walls or pool decks in Metro Atlanta. We measure and put your quote in writing."
@@ -137,7 +150,7 @@ export const QuotePage: React.FC = () => {
 
       <main className="flex-grow">
         {/* Intro band: headline, promise and a big tap-to-call */}
-        <section className="relative overflow-hidden bg-brand-dark pb-20 pt-24 text-white md:pb-28 md:pt-32 lg:pt-40">
+        <section className="relative overflow-hidden bg-brand-dark pb-20 pt-24 text-white md:pb-28 md:pt-32 lg:pt-40 short:!pt-32">
           <div className="absolute inset-0" aria-hidden="true">
             <Img
               src="/images/service-hero-patio.webp"
@@ -150,14 +163,11 @@ export const QuotePage: React.FC = () => {
             <div className="absolute inset-0 bg-gradient-to-b from-brand-dark/85 via-brand-dark/80 to-brand-dark/95 md:bg-gradient-to-r md:from-brand-dark/95 md:via-brand-dark/85 md:to-brand-dark/50" />
           </div>
 
-          <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="relative mx-auto max-w-[1560px] px-5 sm:px-8">
             <div className="grid items-end gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
               <div>
-                <p style={{ '--d': '0.05s' } as React.CSSProperties} className="hero-in eyebrow mb-3 flex items-center gap-3 text-brand-gold md:mb-4">
-                  <span className="block h-0.5 w-8 bg-brand-gold" aria-hidden="true" /> Free estimates · Metro Atlanta
-                </p>
-                <h1 style={{ '--d': '0.12s' } as React.CSSProperties} className="hero-in font-display text-[2.5rem] font-bold uppercase leading-[0.95] tracking-[-0.01em] sm:text-6xl lg:text-7xl">
-                  Get a <span className="text-brand-gold">free</span> paver &amp; hardscape estimate
+                <h1 style={{ '--d': '0.12s' } as React.CSSProperties} className="hero-in font-display text-[clamp(2.7rem,12vw,4.6rem)] font-bold uppercase leading-[0.87] tracking-[-0.015em] lg:text-[clamp(3.6rem,6vw,6.6rem)]">
+                  Get a free paver &amp; hardscape estimate
                 </h1>
                 <p style={{ '--d': '0.22s' } as React.CSSProperties} className="hero-in mt-4 max-w-2xl text-base font-medium leading-relaxed text-white/85 md:mt-5 md:text-xl">
                   Tell us what you want to build. We come out, measure and give you a written quote. No cost, no obligation.
@@ -165,9 +175,7 @@ export const QuotePage: React.FC = () => {
                 <ul style={{ '--d': '0.3s' } as React.CSSProperties} className="hero-in mt-5 hidden flex-wrap gap-x-6 gap-y-2 sm:flex">
                   {PROMISES.map((p) => (
                     <li key={p} className="flex items-center gap-2 text-[15px] font-semibold text-white">
-                      <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-dark">
-                        <Check size={12} strokeWidth={3} />
-                      </span>
+                      <span aria-hidden="true" className="h-[7px] w-[14px] shrink-0 bg-brand-gold" />
                       {p}
                     </li>
                   ))}
@@ -175,24 +183,11 @@ export const QuotePage: React.FC = () => {
               </div>
 
               <div style={{ '--d': '0.3s' } as React.CSSProperties} className="hero-in">
-                <a
-                  href={BUSINESS.phoneHref}
-                  className="group flex w-full items-center gap-4 rounded-xl border-2 border-brand-gold bg-brand-dark/60 p-3 pr-5 transition-colors hover:bg-brand-gold hover:text-brand-dark md:p-4"
-                >
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-brand-gold text-brand-dark md:h-14 md:w-14">
-                    <Phone size={22} />
-                  </span>
-                  <span className="min-w-0 leading-tight">
-                    <span className="block text-[11px] font-bold uppercase tracking-[0.16em] text-white/70 group-hover:text-brand-dark/70">
-                      Rather talk? Tap to call
-                    </span>
-                    <span className="block font-display text-[1.75rem] font-bold md:text-3xl">{BUSINESS.phoneDisplay}</span>
-                  </span>
-                  <ArrowRight size={20} className="ml-auto hidden shrink-0 text-brand-gold transition-transform min-[400px]:block group-hover:translate-x-1 group-hover:text-brand-dark" />
+                <a href={BUSINESS.phoneHref} className="block bg-brand-gold p-4 text-soot transition-colors hover:bg-[#f0b551] md:p-5">
+                  <span className="block text-[15px] font-semibold">Rather talk? Tap to call</span>
+                  <span className="block font-display text-[2.4rem] font-bold leading-none">{BUSINESS.phoneDisplay}</span>
                 </a>
-                <p className="mt-2.5 flex items-center justify-center gap-2 text-xs font-medium text-white/65 lg:justify-start">
-                  <Clock size={13} className="text-brand-gold" /> {BUSINESS.hours.display}
-                </p>
+                <p className="mt-2 text-[15px] text-white/75">{BUSINESS.hours.display}</p>
               </div>
             </div>
           </div>
@@ -200,19 +195,17 @@ export const QuotePage: React.FC = () => {
 
         {/* Form + what happens next */}
         <section className="relative pb-16 md:pb-24">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1560px] px-5 sm:px-8">
             <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-12">
               <div
                 id="estimate-form"
                 data-lead-form
                 style={{ '--d': '0.35s' } as React.CSSProperties}
-                className="hero-in hero-in--card relative z-10 -mt-12 rounded-xl border-t-4 border-brand-gold bg-white p-5 shadow-[0_30px_70px_-25px_rgba(15,17,21,0.55)] sm:p-8 md:-mt-16 lg:p-10"
+                className="hero-in hero-in--card relative z-10 -mt-12 rounded-xl border-t-[10px] border-soot bg-white p-5 sm:p-8 md:-mt-16 lg:p-10"
               >
                 {isSuccess ? (
                   <div className="py-10 text-center animate-fade-up md:py-16" role="status">
-                    <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-                      <CheckCircle2 className="h-9 w-9 text-green-600" />
-                    </div>
+                    <CheckCircle2 className="mx-auto mb-5 h-11 w-11 text-clay" aria-hidden="true" />
                     <h2 className="mb-3 font-display text-4xl font-bold uppercase leading-[0.95] text-brand-dark">Request received</h2>
                     <p className="mx-auto mb-8 max-w-md text-lg leading-relaxed text-slate-600">
                       Thank you. We will get in touch to talk through your project and schedule your free on-site estimate.
@@ -227,7 +220,7 @@ export const QuotePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setIsSuccess(false)}
-                        className="inline-flex min-h-[44px] items-center justify-center rounded-md border-2 border-[#1c2024] px-7 py-3.5 font-display text-lg font-bold uppercase tracking-wide text-[#1c2024] transition-colors hover:bg-[#1c2024] hover:text-white"
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-md border-2 border-[#1b1c1d] px-7 py-3.5 font-display text-lg font-bold uppercase tracking-wide text-[#1b1c1d] transition-colors hover:bg-[#1b1c1d] hover:text-white"
                       >
                         Submit another request
                       </button>
@@ -236,23 +229,36 @@ export const QuotePage: React.FC = () => {
                 ) : (
                   <form onSubmit={handleSubmit}>
                     <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
-                      <span className="eyebrow text-[#a8661f]">Estimate request</span>
-                      <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
+                      <span className="flex items-center gap-1.5 text-sm font-semibold text-slate-500">
                         <Clock size={13} /> Takes about a minute
                       </span>
                     </div>
-                    <h2 className="mb-6 font-display text-3xl font-bold uppercase leading-[0.95] text-[#1c2024] md:text-4xl">
+                    <h2 className="mb-6 font-display text-3xl font-bold uppercase leading-[0.95] text-[#1b1c1d] md:text-4xl">
                       Tell us about your project
                     </h2>
 
+                    {handoff && (
+                      <div className="mb-7 border-l-4 border-brand-gold bg-[#f1ece2] sm:flex">
+                        {handoff.image && <img src={handoff.image} alt="Your design in the 3D Yard Studio" className="aspect-[8/5] w-full object-cover sm:w-56" />}
+                        <div className="p-4 sm:p-5">
+                          <p className="font-display text-xl font-bold uppercase leading-none">Your 3D design is attached</p>
+                          <p className="mt-2 text-[14px] leading-relaxed text-slate-700">Shapes, stone and sizes are written into the project details below. Change anything you like. We confirm real measurements on site.</p>
+                          <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-[14px] font-bold">
+                            <Link to={`/design-your-yard?design=${handoff.code}`} className="underline underline-offset-4 hover:text-[#9c4a2c]">Edit the design</Link>
+                            <button type="button" onClick={dropHandoff} className="text-slate-600 underline underline-offset-4 hover:text-brand-dark">Remove it</button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {/* 1. Project type */}
                     <fieldset className="mb-7">
-                      <legend className="mb-3 flex items-center gap-2.5 font-display text-lg font-bold uppercase tracking-wide text-[#1c2024]">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1c2024] text-sm text-brand-gold">1</span>
+                      <legend className="mb-3 flex items-center gap-2.5 font-display text-2xl font-bold uppercase leading-none text-[#1b1c1d]">
+                        <span aria-hidden="true" className="text-clay">1.</span>
                         What are you planning?
                       </legend>
-                      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-                        {servicesOptions.map(({ id, label, icon: Icon }) => {
+                      <div className="grid grid-cols-2 gap-[4px] sm:grid-cols-3">
+                        {servicesOptions.map(({ id, label }) => {
                           const active = selectedService === id;
                           return (
                             <button
@@ -260,20 +266,14 @@ export const QuotePage: React.FC = () => {
                               type="button"
                               aria-pressed={active}
                               onClick={() => setSelectedService(active ? null : id)}
-                              className={`flex min-h-[52px] items-center gap-2.5 rounded-lg border-2 px-3 py-2.5 text-left text-[14px] font-semibold leading-tight transition-all sm:text-[15px] ${
+                              className={`flex min-h-[60px] items-center justify-between gap-2 px-4 text-left font-display text-xl font-bold uppercase leading-none transition-colors ${
                                 active
-                                  ? 'border-brand-gold bg-amber-50 text-brand-dark shadow-sm'
-                                  : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-brand-gold/60 hover:bg-white'
+                                  ? 'bg-brand-gold text-soot'
+                                  : 'bg-[#e4dccd] hover:bg-[#d3c7b2]'
                               }`}
                             >
-                              <span
-                                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md transition-colors ${
-                                  active ? 'bg-brand-gold text-brand-dark' : 'bg-[#1c2024] text-brand-gold'
-                                }`}
-                              >
-                                {active ? <Check size={16} strokeWidth={3} /> : <Icon size={16} />}
-                              </span>
                               <span className="min-w-0">{label}</span>
+                              {active && <Check size={18} strokeWidth={3} aria-hidden="true" className="shrink-0" />}
                             </button>
                           );
                         })}
@@ -282,8 +282,8 @@ export const QuotePage: React.FC = () => {
 
                     {/* 2. Contact details */}
                     <fieldset className="mb-7">
-                      <legend className="mb-3 flex items-center gap-2.5 font-display text-lg font-bold uppercase tracking-wide text-[#1c2024]">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1c2024] text-sm text-brand-gold">2</span>
+                      <legend className="mb-3 flex items-center gap-2.5 font-display text-2xl font-bold uppercase leading-none text-[#1b1c1d]">
+                        <span aria-hidden="true" className="text-clay">2.</span>
                         How do we reach you?
                       </legend>
                       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -308,14 +308,15 @@ export const QuotePage: React.FC = () => {
 
                     {/* 3. Details */}
                     <fieldset className="mb-6">
-                      <legend className="mb-3 flex items-center gap-2.5 font-display text-lg font-bold uppercase tracking-wide text-[#1c2024]">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1c2024] text-sm text-brand-gold">3</span>
+                      <legend className="mb-3 flex items-center gap-2.5 font-display text-2xl font-bold uppercase leading-none text-[#1b1c1d]">
+                        <span aria-hidden="true" className="text-clay">3.</span>
                         Project details
                       </legend>
                       <label htmlFor="q-details" className="sr-only">Project details</label>
                       <textarea
                         id="q-details"
-                        rows={4}
+                        ref={detailsRef}
+                        rows={handoff ? 9 : 4}
                         name="details"
                         required
                         placeholder="Rough size, materials you like, anything we should know (slope, drainage, timing)..."
@@ -333,7 +334,7 @@ export const QuotePage: React.FC = () => {
                     <button
                       type="submit"
                       disabled={isSubmitting}
-                      className="group flex w-full items-center justify-center gap-2 rounded-md bg-brand-gold px-7 py-4 font-display text-xl font-bold uppercase tracking-wide text-brand-dark shadow-lg shadow-brand-gold/20 transition-all hover:bg-brand-goldHover disabled:opacity-70"
+                      className="group flex w-full items-center justify-center gap-2 rounded-md bg-brand-gold px-7 py-4 font-display text-xl font-bold uppercase tracking-wide text-brand-dark shadow-brand-gold/20 transition-all hover:bg-brand-goldHover disabled:opacity-70"
                     >
                       {isSubmitting ? (
                         <>
@@ -346,9 +347,9 @@ export const QuotePage: React.FC = () => {
                       )}
                     </button>
 
-                    <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-xs text-slate-500">
+                    <p className="mt-4 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-center text-sm text-slate-500">
                       <Lock size={12} className="text-slate-400" /> No obligation. We never sell your information.
-                      <Link to="/privacy-policy" className="font-semibold text-slate-600 underline underline-offset-2 hover:text-[#a8661f]">
+                      <Link to="/privacy-policy" className="font-semibold text-slate-600 underline underline-offset-2 hover:text-[#9c4a2c]">
                         Privacy policy
                       </Link>
                     </p>
@@ -358,23 +359,16 @@ export const QuotePage: React.FC = () => {
 
               {/* What happens next, trust and coverage */}
               <aside ref={asideRef} className="space-y-6 lg:sticky lg:top-28 lg:-mt-16" aria-label="About your estimate">
-                <div data-reveal className="rounded-xl bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] md:p-7">
-                  <p className="eyebrow mb-2 text-[#a8661f]">What happens next</p>
-                  <h2 className="mb-5 font-display text-2xl font-bold uppercase leading-[0.95] text-[#1c2024] md:text-3xl">
+                <div data-reveal className="bg-[#d9cfbe] p-6 md:p-7">
+                  <h2 className="mb-5 font-display text-2xl font-bold uppercase leading-[0.95] text-[#1b1c1d] md:text-3xl">
                     Three simple steps
                   </h2>
                   <ol className="space-y-5">
-                    {NEXT_STEPS.map(({ icon: Icon, title, text }, i) => (
+                    {NEXT_STEPS.map(({ title, text }, i) => (
                       <li key={title} className="relative flex gap-4">
-                        {i < NEXT_STEPS.length - 1 && (
-                          <span className="absolute left-5 top-11 h-[calc(100%-1.75rem)] w-px bg-slate-200" aria-hidden="true" />
-                        )}
-                        <span className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1c2024] text-brand-gold">
-                          <Icon size={18} />
-                        </span>
                         <div>
-                          <h3 className="font-display text-lg font-bold uppercase leading-tight text-[#1c2024]">
-                            <span className="text-[#a8661f]">0{i + 1}.</span> {title}
+                          <h3 className="font-display text-2xl font-bold uppercase leading-none text-[#1b1c1d]">
+                            <span className="text-[#9c4a2c]">{i + 1}.</span> {title}
                           </h3>
                           <p className="mt-1 text-[15px] leading-relaxed text-slate-600">{text}</p>
                         </div>
@@ -383,14 +377,11 @@ export const QuotePage: React.FC = () => {
                   </ol>
                 </div>
 
-                <div data-reveal className="rounded-xl bg-[#1c2024] p-6 text-white md:p-7">
+                <div data-reveal className="rounded-xl bg-[#1b1c1d] p-6 text-white md:p-7">
                   <p className="eyebrow mb-4 text-brand-gold">Who you are hiring</p>
                   <ul className="space-y-4">
-                    {TRUST.map(({ icon: Icon, title, text }) => (
+                    {TRUST.map(({ title, text }) => (
                       <li key={title} className="flex items-start gap-3.5">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-brand-gold">
-                          <Icon size={17} />
-                        </span>
                         <span className="leading-tight">
                           <span className="block font-display text-lg font-bold uppercase">{title}</span>
                           <span className="block text-sm text-white/65">{text}</span>
@@ -400,23 +391,22 @@ export const QuotePage: React.FC = () => {
                   </ul>
                 </div>
 
-                <div data-reveal className="rounded-xl border border-black/5 bg-white p-6 md:p-7">
-                  <p className="eyebrow mb-2 text-[#a8661f]">Service areas</p>
-                  <h2 className="mb-4 font-display text-2xl font-bold uppercase leading-[0.95] text-[#1c2024]">
+                <div data-reveal className="border-t-2 border-soot pt-5">
+                  <h2 className="mb-4 font-display text-2xl font-bold uppercase leading-[0.95] text-[#1b1c1d]">
                     {cities.length} Metro Atlanta cities
                   </h2>
-                  <ul className="flex flex-wrap gap-2">
+                  <ul className="flex flex-wrap gap-x-5 gap-y-1">
                     {cities.map((c) => (
-                      <li key={c.id} className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-[13px] font-semibold text-slate-700">
+                      <li key={c.id} className="font-semibold text-slate-700">
                         {c.name}
                       </li>
                     ))}
                   </ul>
                   <Link
                     to="/service-areas"
-                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 font-display text-base font-bold uppercase tracking-wide text-[#1c2024] transition-colors hover:text-[#a8661f]"
+                    className="mt-5 inline-flex min-h-[44px] items-center gap-2 font-display text-base font-bold uppercase tracking-wide text-[#1b1c1d] transition-colors hover:text-[#9c4a2c]"
                   >
-                    See all service areas <ArrowRight size={16} className="text-[#a8661f]" />
+                    See all service areas <ArrowRight size={16} className="text-[#9c4a2c]" />
                   </Link>
                 </div>
               </aside>

@@ -1,392 +1,470 @@
-import React, { Suspense, useCallback, useEffect, useRef, useState, useTransition } from 'react';
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas } from '@react-three/fiber';
+import { PerformanceMonitor } from '@react-three/drei';
 import { useProgress } from '@react-three/drei';
 import * as THREE from 'three';
-import { Link } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Moon, MousePointerClick, RotateCcw, Palette, Sun, X } from 'lucide-react';
-import { YardScene } from './YardScene';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, ArrowRight, Check, Link2, Minus, Moon, Plus, RotateCcw, Sun } from 'lucide-react';
+import { YardLoader, type Shots } from './YardScene';
+import { PlanGlyph, StoneSample } from './swatches';
+import type { ViewMode } from './layout';
 import {
-  DEFAULT_SELECTION, STYLES, ZONES, findFinish, findLayout, getZone, thumbUrl, type Selection, type ZoneId,
-} from '../../lib/yardPresets';
+  BLENDS, DEFAULT_DESIGN, HOUSES, STYLES, ZONES, decodeDesign, designSummary, dimText, encodeDesign, getZone, optionOf,
+  saveHandoff, zoneDims, type Design, type Option, type Quantities, type Quantity, type ZoneChoice, type ZoneId,
+} from '../../lib/yardDesign';
 
-const swatch = (zone: ZoneId, finishId: string) => thumbUrl(findFinish(zone, finishId).tex);
-
-function Loader() {
-  const { active, progress } = useProgress();
-  const [done, setDone] = useState(false);
-  useEffect(() => {
-    if (!active && progress >= 100) {
-      const t = window.setTimeout(() => setDone(true), 400);
-      return () => window.clearTimeout(t);
-    }
-  }, [active, progress]);
+/** Loading state: a small wall that gets laid as the files arrive. */
+function Loader({ done }: { done: boolean }) {
+  const { progress } = useProgress();
+  const laid = Math.round((progress / 100) * 27);
+  let k = 0;
   return (
-    <div
-      className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-4 bg-[#15181d] text-white transition-opacity duration-1000 ${
-        done ? 'opacity-0' : 'opacity-100'
-      }`}
-    >
-      <span className="font-serif text-2xl">Building your yard</span>
-      <span className="h-1 w-56 overflow-hidden rounded-full bg-white/10">
-        <span className="block h-full bg-brand-gold transition-[width] duration-300" style={{ width: `${Math.round(progress)}%` }} />
-      </span>
-      <span className="text-xs tracking-[0.2em] text-white/50">{Math.round(progress)}%</span>
-    </div>
-  );
-}
-
-/** Short cinematic title card while the camera flies into an area. */
-function EnterCard({ zone }: { zone: ZoneId }) {
-  const z = getZone(zone);
-  return (
-    <div key={zone} className="yard-enter pointer-events-none absolute inset-0 z-10 flex items-center justify-center">
-      <div className="yard-enter-veil absolute inset-0 bg-brand-dark" />
-      <div className="yard-enter-title relative text-center text-white">
-        <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-brand-gold">{z.service}</p>
-        <p className="mt-2 font-serif text-4xl sm:text-5xl">{z.name}</p>
-      </div>
-    </div>
-  );
-}
-
-/**
- * Phones: style + material pickers docked inside the 3D view, so every change
- * is visible immediately without scrolling between the scene and the panel.
- */
-function MobileDock({
-  zoneId,
-  selection,
-  onChange,
-  onClose,
-}: {
-  zoneId: ZoneId;
-  selection: Selection;
-  onChange: (patch: Partial<Selection[ZoneId]>) => void;
-  onClose: () => void;
-}) {
-  const zone = getZone(zoneId);
-  const [tab, setTab] = useState<'style' | 'material'>('style');
-  const current = selection[zoneId];
-  return (
-    <div className="absolute inset-x-2 bottom-2 z-10 rounded-3xl border border-white/10 bg-brand-dark/85 p-3 text-white shadow-2xl backdrop-blur-xl lg:hidden">
-      <div className="flex items-center gap-2">
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-brand-gold">{zone.service}</p>
-          <p className="truncate font-serif text-lg leading-tight">{zone.name}</p>
-        </div>
-        <div className="flex rounded-full bg-white/10 p-1 text-[11px] font-bold">
-          {(['style', 'material'] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => setTab(t)}
-              className={`rounded-full px-3 py-1.5 capitalize transition-colors ${tab === t ? 'bg-brand-gold text-brand-dark' : 'text-white/70'}`}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
-        <button type="button" onClick={onClose} aria-label="Back to the whole property" className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10">
-          <X size={16} />
-        </button>
-      </div>
-
-      <div className="no-scrollbar -mx-3 mt-3 flex snap-x gap-2 overflow-x-auto px-3 pb-1">
-        {tab === 'style'
-          ? zone.layouts.map((l) => {
-              const on = current.layout === l.id;
-              return (
-                <button
-                  key={l.id}
-                  type="button"
-                  onClick={() => onChange({ layout: l.id })}
-                  aria-pressed={on}
-                  className={`w-[46%] shrink-0 snap-start rounded-2xl border px-3 py-2.5 text-left transition-colors ${
-                    on ? 'border-brand-gold bg-brand-gold/15' : 'border-white/15 bg-white/5'
-                  }`}
-                >
-                  <span className="flex items-center gap-1.5 text-[13px] font-semibold leading-tight">
-                    {on && <Check size={13} strokeWidth={3} className="shrink-0 text-brand-gold" />}
-                    {l.name}
-                  </span>
-                  <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-white/55">{l.detail}</span>
-                </button>
-              );
-            })
-          : zone.finishes.map((f) => {
-              const on = current.finish === f.id;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => onChange({ finish: f.id })}
-                  aria-pressed={on}
-                  className={`w-[30%] shrink-0 snap-start overflow-hidden rounded-2xl border text-left ${
-                    on ? 'border-brand-gold ring-2 ring-brand-gold/50' : 'border-white/15'
-                  }`}
-                >
-                  <img src={swatch(zoneId, f.id)} alt="" className="aspect-[4/3] w-full object-cover" />
-                  <span className="block truncate px-2 py-1.5 text-[11px] font-semibold">{f.name}</span>
-                </button>
-              );
-            })}
-      </div>
+    <div aria-hidden={done} className={`pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-6 bg-[#1b1c1d] text-white transition-opacity duration-700 ${done ? 'opacity-0' : 'opacity-100'}`}>
+      <svg viewBox="0 0 220 108" className="w-56">
+        {Array.from({ length: 6 }, (_, r) => {
+          const odd = r % 2;
+          const xs = odd ? [0, 25, 75, 125, 175] : [0, 50, 100, 150];
+          return xs.map((x) => {
+            const w = odd && (x === 0 || x === 175) ? 23 : 48;
+            const on = k++ < laid;
+            return <rect key={`${r}${x}`} x={x + 10} y={90 - r * 18 - (on ? 0 : 14)} width={w} height={16} fill={r === 5 ? '#e2a33a' : '#8d8578'} opacity={on ? 1 - ((x + r) % 3) * 0.12 : 0} style={{ transition: 'all .45s cubic-bezier(.2,.9,.3,1)' }} />;
+          });
+        })}
+      </svg>
+      <span className="font-display text-2xl uppercase tracking-wide">Setting up the yard</span>
     </div>
   );
 }
 
 const hasWebGL = () => {
   try {
-    const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = document.createElement('canvas').getContext('webgl2', { failIfMajorPerformanceCaveat: false });
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    return !!gl;
   } catch {
     return false;
   }
 };
 
-const YardStudio: React.FC = () => {
-  const [selection, setSelection] = useState<Selection>(DEFAULT_SELECTION);
-  const [active, setActive] = useState<ZoneId | null>(null);
-  const [styleId, setStyleId] = useState<string | null>('resort');
-  const [night, setNight] = useState(false);
-  const [, startTransition] = useTransition();
-  const [webgl] = useState(hasWebGL);
-  const [quality] = useState<'high' | 'low'>(() =>
-    window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches ? 'high' : 'low'
+const chip = (on: boolean) =>
+  `border text-left transition-colors ${on ? 'border-[#1b1c1d] bg-white shadow-[inset_0_0_0_1px_#1b1c1d]' : 'border-[#cfc6b6] bg-white/40 hover:border-[#8d8578]'}`;
+const label = 'text-[13px] font-semibold text-[#6b655b]';
+
+type Tab = 'layout' | 'pattern' | 'blend' | 'border' | 'dims';
+const TABS: Record<Tab, string> = { layout: 'Shape', pattern: 'Pattern', blend: 'Stone', border: 'Border', dims: 'Size' };
+
+interface EditorProps {
+  id: ZoneId;
+  c: ZoneChoice;
+  onChange: (patch: Partial<ZoneChoice>) => void;
+  onDim: (key: string, v: number) => void;
+}
+
+/** Which groups apply: stepping stones have no pattern or border, walls have no border. */
+const tabsFor = (id: ZoneId, c: ZoneChoice): Tab[] => {
+  const z = getZone(id);
+  const loose = id === 'walkway' && c.layout === 'stepping';
+  return (['dims', 'layout', 'blend', 'pattern', 'border'] as Tab[]).filter((t) =>
+    t === 'pattern' ? !loose : t === 'border' ? z.borders.length > 0 && !loose : t === 'dims' ? zoneDims(z, c.layout).length > 0 : true
   );
-  const zone = active ? getZone(active) : null;
-  const viewportRef = useRef<HTMLDivElement>(null);
+};
 
-  /** Opening an area from the list below the scene brings the scene back into view on phones. */
-  const openArea = (id: ZoneId) => {
-    setActive(id);
-    const el = viewportRef.current;
-    if (el && window.matchMedia('(max-width: 1023px)').matches) {
-      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 80, behavior: 'smooth' });
-    }
-  };
+function Choices({ id, c, tab, onChange, onDim, row }: EditorProps & { tab: Tab; row?: boolean }) {
+  const z = getZone(id);
+  const wrap = row ? 'no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1' : `grid gap-2 ${tab === 'layout' || tab === 'blend' ? 'grid-cols-3' : 'grid-cols-2'}`;
+  const item = row ? 'w-[31vw] max-w-[150px] shrink-0 snap-start' : '';
+  if (tab === 'dims')
+    return (
+      <div className={row ? 'space-y-1.5' : 'space-y-5'}>
+        {zoneDims(z, c.layout).map((d) => {
+          const v = c.dims[d.key];
+          const set = (n: number) => onDim(d.key, Math.min(d.max, Math.max(d.min, n)));
+          return (
+            <div key={d.key} className={row ? 'flex items-center gap-3' : ''}>
+              <div className={row ? 'w-[92px] shrink-0' : 'flex items-baseline justify-between'}>
+                <label htmlFor={`dim-${id}-${d.key}`} className={`${label} ${row ? 'block leading-tight' : ''}`}>{d.label}</label>
+                <output className={`font-display leading-none ${row ? 'text-xl' : 'text-2xl'}`}>{dimText(d, v)}</output>
+              </div>
+              <div className={`flex items-center ${row ? 'min-w-0 flex-1 gap-2' : 'mt-1.5 gap-3'}`}>
+                <button type="button" onClick={() => set(v - d.step)} disabled={v <= d.min} aria-label={`Less ${d.label.toLowerCase()}`} className="studio-step"><Minus size={16} /></button>
+                <input
+                  id={`dim-${id}-${d.key}`}
+                  type="range" min={d.min} max={d.max} step={d.step} value={v}
+                  aria-valuetext={dimText(d, v)}
+                  onChange={(e) => set(Number(e.target.value))}
+                  className="studio-range"
+                  style={{ '--at': `${((v - d.min) / (d.max - d.min)) * 100}%` } as React.CSSProperties}
+                />
+                <button type="button" onClick={() => set(v + d.step)} disabled={v >= d.max} aria-label={`More ${d.label.toLowerCase()}`} className="studio-step"><Plus size={16} /></button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  if (tab === 'layout')
+    return (
+      <div className={wrap}>
+        {z.layouts.map((o) => (
+          <button key={o.id} type="button" aria-pressed={c.layout === o.id} title={o.detail} onClick={() => onChange({ layout: o.id })} className={`${chip(c.layout === o.id)} ${item} p-2.5`}>
+            <span className="block h-14 text-[#1b1c1d]"><PlanGlyph zone={id} choice={{ ...c, layout: o.id }} /></span>
+            <span className="mt-2 block text-[13px] font-semibold leading-tight">{o.name}</span>
+          </button>
+        ))}
+      </div>
+    );
+  if (tab === 'pattern')
+    return (
+      <div className={wrap}>
+        {z.patterns.map((o: Option) => (
+          <button key={o.id} type="button" aria-pressed={c.pattern === o.id} onClick={() => onChange({ pattern: o.id })} className={`${chip(c.pattern === o.id)} ${item} p-1.5`}>
+            <StoneSample blend={c.blend} pattern={o.id} span={o.id === 'slab' || o.id === 'flagstone' || o.id === 'french' ? 1.9 : 1.05} className={row ? 'h-14' : 'h-[68px]'} />
+            <span className="block px-1 pb-0.5 pt-1.5 text-[13px] font-semibold leading-tight">{o.name}</span>
+            {!row && <span className="block px-1 pb-1 text-[13px] leading-snug text-[#6b655b]">{o.detail}</span>}
+          </button>
+        ))}
+      </div>
+    );
+  const list = tab === 'blend' ? z.blends : z.borders;
+  const value = tab === 'blend' ? c.blend : c.border;
+  const loose = id === 'walkway' && c.layout === 'stepping';
+  return (
+    <div className={wrap}>
+      {list.map((b) => (
+        <button key={b} type="button" aria-pressed={value === b} onClick={() => onChange(tab === 'blend' ? { blend: b } : { border: b })} className={`${chip(value === b)} ${item} p-1.5`}>
+          {b === 'none'
+            ? <StoneSample blend={c.blend} pattern={c.pattern} className="h-12" />
+            : tab === 'border'
+              ? <StoneSample blend={c.blend} pattern={c.pattern} border={b} span={0.8} className="h-12" />
+              : <StoneSample blend={b} pattern={loose ? 'flagstone' : c.pattern} span={1.2} className="h-14" />}
+          <span className="block px-1 pb-0.5 pt-1.5 text-[13px] font-semibold leading-tight">{b === 'none' ? 'No border' : BLENDS[b].name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
 
+const Facts = ({ q }: { q?: Quantity }) => {
+  if (!q) return null;
+  const f = [
+    q.paving && [`${q.paving.toLocaleString('en-US')} sq ft`, 'paved surface'],
+    q.face && [`${q.face.toLocaleString('en-US')} sq ft`, 'wall face'],
+    q.courses && [`${q.courses}`, 'courses'],
+    q.steps && [`${q.steps}`, q.steps === 1 ? 'step' : 'steps'],
+    [`${q.stones.toLocaleString('en-US')}`, 'stones in this model'],
+  ].filter(Boolean) as [string, string][];
+  return (
+    <dl className="flex flex-wrap gap-x-6 gap-y-2 border-y border-[#cfc6b6] py-3">
+      {f.slice(0, 4).map(([v, k]) => (
+        <div key={k}>
+          <dd className="font-display text-xl leading-none">{v}</dd>
+          <dt className="mt-1 text-[13px] text-[#6b655b]">{k}</dt>
+        </div>
+      ))}
+    </dl>
+  );
+};
+
+const Switch = ({ on, onClick, name }: { on: boolean; onClick: () => void; name: string }) => (
+  <button type="button" role="switch" aria-checked={on} aria-label={`Show ${name.toLowerCase()} in the yard`} onClick={onClick} className={`relative h-6 w-11 shrink-0 transition-colors ${on ? 'bg-[#1b1c1d]' : 'bg-[#cfc6b6]'}`}>
+    <span className={`absolute left-0.5 top-0.5 h-5 w-5 bg-white transition-transform ${on ? 'translate-x-5' : ''}`} />
+  </button>
+);
+
+/** Picks what goes into the estimate, so a visitor who only wants a wall does not send six areas. */
+function EstimateSheet({ design, touched, onClose, onSend }: { design: Design; touched: ZoneId[]; onClose: () => void; onSend: (ids: ZoneId[]) => void }) {
+  const list = ZONES.filter((z) => design.zones[z.id].on);
+  const [ids, setIds] = useState<ZoneId[]>(() => touched.filter((t) => design.zones[t].on));
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    box.current?.focus();
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [onClose]);
+  return (
+    <div className="absolute inset-0 z-40 flex items-end justify-center bg-[#1b1c1d]/60 sm:items-center" onClick={onClose}>
+      <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="est-title" onClick={(e) => e.stopPropagation()} className="w-full max-w-lg bg-[#f1ece2] p-6 text-[#1b1c1d] outline-none sm:p-8">
+        <h3 id="est-title" className="font-display text-3xl uppercase leading-none">What should we quote?</h3>
+        <p className="mt-2 text-[15px] leading-relaxed text-[#4c4842]">Pick the parts you want built. We fill in the estimate form with the shape, stone and sizes you chose. You can edit all of it before you send.</p>
+        <ul className="mt-5 grid gap-2 sm:grid-cols-2">
+          {list.map((z) => {
+            const on = ids.includes(z.id);
+            return (
+              <li key={z.id}>
+                <button type="button" aria-pressed={on} onClick={() => setIds((s) => (on ? s.filter((q) => q !== z.id) : [...s, z.id]))} className={`${chip(on)} flex w-full items-center gap-3 p-2`}>
+                  <StoneSample blend={design.zones[z.id].blend} pattern={design.zones[z.id].pattern} span={0.8} className="h-10 w-12 shrink-0" />
+                  <span className="flex-1 text-[15px] font-semibold">{z.name}</span>
+                  <span className={`mr-1 flex h-5 w-5 items-center justify-center border ${on ? 'border-[#1b1c1d] bg-[#1b1c1d] text-white' : 'border-[#8d8578]'}`}>{on && <Check size={13} strokeWidth={3} />}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-6 flex items-center gap-4">
+          <button type="button" disabled={!ids.length} onClick={() => onSend(ids)} className="inline-flex flex-1 items-center justify-center gap-2 bg-brand-gold px-5 py-4 font-bold transition-colors hover:bg-[#1b1c1d] hover:text-white disabled:opacity-40">
+            Continue to the estimate form <ArrowRight size={17} />
+          </button>
+          <button type="button" onClick={onClose} className="px-2 py-3 font-semibold underline-offset-4 hover:underline">Back</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const YardStudio: React.FC<{ onActive?: (open: boolean) => void }> = ({ onActive }) => {
+  const navigate = useNavigate();
+  const [design, setDesign] = useState<Design>(() => decodeDesign(new URLSearchParams(window.location.search).get('design')) ?? DEFAULT_DESIGN);
+  const [active, setActive] = useState<ZoneId | null>(null);
+  const [mode, setMode] = useState<ViewMode>('orbit');
+  const [night, setNight] = useState(false);
+  const [touched, setTouched] = useState<ZoneId[]>([]);
+  const [quantities, setQuantities] = useState<Quantities>({});
+  const [tab, setTab] = useState<Tab>('dims');
+  const [asking, setAsking] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [ready, setReady] = useState(false);
+  const [compiled, setCompiled] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const onReady = useCallback(() => setCompiled(true), []);
+  const onDrawn = useCallback(() => { setReady(true); setBusy(false); }, []);
+  // New lights mean new shaders: they compile while the current picture stays up, then the light changes.
+  const toggleLight = () => { setBusy(true); setNight((n) => !n); };
+  const [visible, setVisible] = useState(true);
+  const [webgl] = useState(hasWebGL);
+  // Slower graphics chips get fewer pixels rather than fewer frames.
+  const [sharp, setSharp] = useState(1);
+  const [quality] = useState<'high' | 'low'>(() => (window.matchMedia('(min-width: 1024px) and (pointer: fine)').matches ? 'high' : 'low'));
+  const [still] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const snapshot = useRef<(() => Shots | undefined) | null>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const panel = useRef<HTMLElement>(null);
+
+  // no rendering while the 3D view is scrolled away
+  useEffect(() => {
+    if (!root.current) return;
+    const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, []);
   useEffect(() => () => void (document.body.style.cursor = ''), []);
-  const select = useCallback((id: ZoneId | null) => setActive(id), []);
 
-  const update = (zoneId: ZoneId, patch: Partial<Selection[ZoneId]>) => {
-    // A transition keeps the current design on screen while new textures load.
-    startTransition(() => setSelection((s) => ({ ...s, [zoneId]: { ...s[zoneId], ...patch } })));
-    setStyleId(null);
+  const open = useCallback((id: ZoneId | null) => {
+    setActive(id);
+    setMode('orbit');
+    setTab('dims');
+    onActive?.(!!id);
+    panel.current?.scrollTo({ top: 0 });
+  }, [onActive]);
+
+  const edit = useCallback((id: ZoneId, fn: (c: ZoneChoice) => ZoneChoice) => {
+    setDesign((d) => ({ ...d, zones: { ...d.zones, [id]: fn(d.zones[id]) } }));
+    setTouched((t) => (t.includes(id) ? t : [...t, id]));
+  }, []);
+  const onDim = useCallback((id: ZoneId, key: string, v: number) => edit(id, (c) => ({ ...c, dims: { ...c.dims, [key]: v } })), [edit]);
+  const report = useCallback((id: ZoneId, q: Quantity) => setQuantities((s) => ({ ...s, [id]: q })), []);
+
+  const styleId = useMemo(() => {
+    const code = encodeDesign(design);
+    return STYLES.find((s) => encodeDesign(s.design) === code)?.id;
+  }, [design]);
+
+  const share = async () => {
+    const url = `${window.location.origin}/design-your-yard?design=${encodeDesign(design)}`;
+    window.history.replaceState(window.history.state, '', url);
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2200);
+    } catch { /* the address bar now holds the link */ }
   };
 
-  const overview = (
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-gold">Open an area</p>
-            <h3 className="mt-1 font-serif text-3xl">Your design</h3>
-            <p className="mt-2 text-sm text-white/60">Pick an area to step inside it, then change its style and stone.</p>
-            <ul className="mt-5 divide-y divide-white/10 border-y border-white/10">
+  const send = (ids: ZoneId[]) => {
+    const zones = Object.fromEntries(ZONES.map((z) => [z.id, { ...design.zones[z.id], on: ids.includes(z.id) }])) as Design['zones'];
+    const types = [...new Set(ids.map((i) => getZone(i).quoteId))];
+    const shots = snapshot.current?.();
+    saveHandoff({
+      code: encodeDesign(design),
+      summary: designSummary({ ...design, zones }, quantities),
+      quoteId: types.length === 1 ? types[0] : 'other',
+      image: shots?.overview,
+      detail: shots?.detail,
+    });
+    navigate('/quote');
+  };
+
+  if (!webgl)
+    return (
+      <div className="flex h-full items-center justify-center bg-[#1b1c1d] p-8 text-center text-white/80">
+        <p>
+          Your browser can’t display the 3D studio. Try a recent version of Chrome, Safari or Edge, or{' '}
+          <Link to="/quote" className="text-brand-gold underline">tell us about your project</Link>.
+        </p>
+      </div>
+    );
+
+  const zone = active ? getZone(active) : null;
+  const c = active ? design.zones[active] : null;
+  const editor = active && c ? { id: active, c, onChange: (p: Partial<ZoneChoice>) => edit(active, (z) => ({ ...z, ...p })), onDim: (k: string, v: number) => onDim(active, k, v) } : null;
+  const tabs = active && c ? tabsFor(active, c) : [];
+  const tabOn = tabs.includes(tab) ? tab : tabs[0];
+  const on = ZONES.filter((z) => design.zones[z.id].on).length;
+
+  const styles = (
+    <div className="grid grid-cols-4 gap-px bg-[#cfc6b6] p-px">
+      {STYLES.map((s) => (
+        <button key={s.id} type="button" aria-pressed={styleId === s.id} onClick={() => setDesign(s.design)} className={`px-1.5 py-2.5 text-[13px] font-semibold leading-tight transition-colors ${styleId === s.id ? 'bg-[#1b1c1d] text-white' : 'bg-[#f1ece2] hover:bg-white'}`}>{s.name}</button>
+      ))}
+    </div>
+  );
+  const cta = (
+    <button type="button" onClick={() => setAsking(true)} disabled={!on} className="flex w-full items-center justify-between bg-brand-gold px-5 py-4 text-left font-bold text-[#1b1c1d] transition-colors hover:bg-[#1b1c1d] hover:text-white disabled:opacity-40">
+      Get an estimate for this design <ArrowRight size={18} />
+    </button>
+  );
+
+  return (
+    <div ref={root} className="relative flex h-full flex-col bg-[#1b1c1d] text-[#1b1c1d] side:flex-row">
+      {/* ---- 3D view ---- */}
+      <div data-lenis-prevent className="relative min-h-0 flex-1 touch-none overflow-hidden">
+        <Canvas
+          shadows="percentage"
+          frameloop={visible && compiled ? 'always' : 'never'}
+          dpr={Math.min(window.devicePixelRatio, quality === 'high' ? 1.5 : 1.4) * sharp}
+          camera={{ fov: 38, near: 0.3, far: 600, position: [44, 38, -52] }}
+          gl={{ antialias: quality === 'low', powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 0.92 }}
+        >
+          <Suspense fallback={null}>
+            <PerformanceMonitor bounds={() => [28, 50]} flipflops={2} onDecline={() => setSharp((s) => Math.max(0.6, s - 0.2))} onIncline={() => setSharp((s) => Math.min(1, s + 0.1))} />
+            <YardLoader design={design} active={active} mode={mode} onSelect={open} onDim={onDim} report={report} quality={quality} night={night} still={still} snapshot={snapshot} onReady={onReady} onDrawn={onDrawn} />
+          </Suspense>
+        </Canvas>
+        <Loader done={ready} />
+
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[16] flex flex-wrap items-end justify-between gap-1.5 p-2 min-[360px]:p-3 sm:p-5">
+          <div className="pointer-events-auto flex bg-[#1b1c1d]/85 p-1 text-[13px] font-semibold text-white" role="group" aria-label="Camera view">
+            {([['orbit', 'Overview'], ['eye', 'Eye level'], ['plan', 'From above']] as [ViewMode, string][])
+              .filter(([m]) => active || m !== 'eye')
+              .map(([m, n]) => (
+                <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)} className={`min-h-[36px] px-2 transition-colors min-[360px]:px-2.5 sm:px-3 ${mode === m ? 'bg-white text-[#1b1c1d]' : 'hover:bg-white/15'}`}>{n}</button>
+              ))}
+          </div>
+          <div className="pointer-events-auto flex gap-1 bg-[#1b1c1d]/85 p-1 text-[13px] font-semibold text-white">
+            <button type="button" onClick={toggleLight} aria-pressed={night} disabled={busy} className="flex disabled:animate-pulse items-center gap-2 px-3 py-2 transition-colors hover:bg-white/15">
+              {night ? <Sun size={16} /> : <Moon size={16} />} <span className={active ? 'sr-only sm:not-sr-only' : 'max-[379px]:sr-only'}>{night ? 'Day' : 'Evening'}</span>
+            </button>
+            <button type="button" onClick={share} aria-label="Copy a link to this design" className="flex items-center gap-2 px-3 py-2 transition-colors hover:bg-white/15">
+              {copied ? <Check size={16} /> : <Link2 size={16} />} <span className="hidden sm:inline">{copied ? 'Link copied' : 'Copy link'}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* ---- desktop panel ---- */}
+      <aside ref={panel} data-lenis-prevent className="hidden w-[min(404px,46vw)] shrink-0 flex-col overflow-y-auto bg-[#f1ece2] side:flex">
+        {zone && c && editor ? (
+          <div key={zone.id} className="studio-in flex-1 px-6 pb-8 pt-5">
+            <button type="button" onClick={() => open(null)} className="-ml-1 inline-flex items-center gap-1.5 py-2 text-sm font-semibold text-[#6b655b] hover:text-[#1b1c1d]"><ArrowLeft size={16} /> Whole property</button>
+            <div className="mt-1 flex items-center justify-between gap-3">
+              <h2 className="font-display text-4xl uppercase leading-none">{zone.name}</h2>
+              <Switch on={c.on} name={zone.name} onClick={() => edit(zone.id, (q) => ({ ...q, on: !q.on }))} />
+            </div>
+            <p className="mb-5 mt-3 text-[15px] leading-relaxed text-[#4c4842]">{zone.blurb}</p>
+            {c.on ? (
+              <>
+                <Facts q={quantities[zone.id]} />
+                {tabs.map((t) => (
+                  <section key={t} className="mt-6">
+                    <h3 className="mb-2.5 font-display text-xl uppercase leading-none">{t === 'pattern' ? zone.patternLabel : TABS[t]}</h3>
+                    <Choices {...editor} tab={t} />
+                    {t === 'dims' && <p className="mt-3 text-[13px] leading-snug text-[#6b655b]">You can also drag the gold handles in the yard.</p>}
+                  </section>
+                ))}
+                {active === 'wall' && c.dims.height >= 4 && (
+                  <p className="mt-6 border-l-4 border-[#9c4a2c] pl-4 text-sm leading-relaxed text-[#4c4842]">Taller walls usually need engineering and a permit. The rule depends on your city or county, and we check it during the site visit.</p>
+                )}
+                <button type="button" onClick={() => edit(zone.id, () => DEFAULT_DESIGN.zones[zone.id])} className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-[#6b655b] hover:text-[#1b1c1d]"><RotateCcw size={15} /> Start this area over</button>
+              </>
+            ) : (
+              <p className="border-y border-[#cfc6b6] py-5 text-[15px]">This area is out of the yard. Switch it on to design it.</p>
+            )}
+          </div>
+        ) : (
+          <div key="all" className="studio-in flex-1 px-6 pb-8 pt-7">
+            <h2 className="font-display text-4xl uppercase leading-none">Your project</h2>
+            <p className="mt-3 text-[15px] leading-relaxed text-[#4c4842]">Open an area to change its shape, stone and size. Switch off what you don’t need.</p>
+            <h3 className="mb-2.5 mt-6 font-display text-xl uppercase leading-none">Start from a style</h3>
+            {styles}
+            <ul className="mt-6 border-t border-[#cfc6b6]">
               {ZONES.map((z) => {
-                const f = findFinish(z.id, selection[z.id].finish);
-                const l = findLayout(z.id, selection[z.id].layout);
+                const q = design.zones[z.id];
                 return (
-                  <li key={z.id}>
-                    <button type="button" onClick={() => openArea(z.id)} className="group flex w-full items-center gap-3 py-3 text-left">
-                      <img src={swatch(z.id, f.id)} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" />
+                  <li key={z.id} className="flex items-center gap-3 border-b border-[#cfc6b6]">
+                    <button type="button" onClick={() => open(z.id)} className={`group flex min-w-0 flex-1 items-center gap-3.5 py-2.5 text-left ${q.on ? '' : 'opacity-50'}`}>
+                      <StoneSample blend={q.blend} pattern={q.pattern} span={0.9} className="h-12 w-16 shrink-0" />
                       <span className="min-w-0 flex-1">
-                        <span className="block text-sm font-semibold">{z.name}</span>
-                        <span className="block truncate text-xs text-white/55">
-                          {l.name} · {f.name}
-                        </span>
+                        <span className="block font-semibold leading-tight group-hover:underline group-hover:underline-offset-4">{z.name}</span>
+                        <span className="mt-0.5 block truncate text-[13px] text-[#6b655b]">{optionOf(z.layouts, q.layout).name}, {BLENDS[q.blend].name.toLowerCase()}</span>
                       </span>
-                      <ArrowRight size={16} className="text-white/40 transition-transform group-hover:translate-x-1 group-hover:text-brand-gold" />
                     </button>
+                    <Switch on={q.on} name={z.name} onClick={() => edit(z.id, (v) => ({ ...v, on: !v.on }))} />
                   </li>
                 );
               })}
             </ul>
-          </div>
-  );
-
-  if (!webgl) {
-    return (
-      <div className="flex h-[60svh] items-center justify-center rounded-[28px] border border-white/10 bg-white/5 p-8 text-center text-white/70">
-        Your browser can’t display the 3D studio. Try a recent version of Chrome, Safari or Edge, or
-        <Link to="/quote" className="ml-1 text-brand-gold underline">
-          tell us about your project
-        </Link>
-        .
-      </div>
-    );
-  }
-
-  return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_400px]">
-      {/* 3D viewport */}
-      <div
-        ref={viewportRef}
-        data-lenis-prevent
-        className="relative h-[72svh] min-h-[480px] overflow-hidden rounded-[28px] border border-white/10 bg-[#15181d] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.6)] lg:h-[80svh] lg:min-h-[640px]"
-      >
-        <Canvas
-          shadows
-          dpr={quality === 'high' ? [1, 1.5] : [1, 1.25]}
-          camera={{ fov: 40, near: 0.3, far: 700, position: [60, 60, 80] }}
-          gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }}
-        >
-          <Suspense fallback={null}>
-            <YardScene selection={selection} active={active} onSelect={select} quality={quality} night={night} />
-          </Suspense>
-        </Canvas>
-        {active && <EnterCard zone={active} />}
-        <Loader />
-
-        {/* top bar: quick looks + day / dusk */}
-        <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-start justify-between gap-2 p-3 sm:p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="pointer-events-auto hidden items-center gap-1.5 rounded-full bg-brand-dark/80 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.18em] text-brand-gold backdrop-blur-md sm:inline-flex">
-              <Palette size={13} /> Complete looks
-            </span>
-            {STYLES.map((s) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => {
-                  startTransition(() => setSelection(s.selection));
-                  setStyleId(s.id);
-                }}
-                className={`pointer-events-auto rounded-full px-3.5 py-2 text-xs font-semibold shadow-md backdrop-blur-md transition-colors ${
-                  styleId === s.id ? 'bg-brand-gold text-brand-dark' : 'bg-white/85 text-brand-dark hover:bg-white'
-                }`}
-              >
-                {s.name}
-              </button>
-            ))}
-          </div>
-          <button
-            type="button"
-            onClick={() => setNight((n) => !n)}
-            aria-pressed={night}
-            className="pointer-events-auto inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-dark/80 px-3.5 py-2 text-xs font-semibold text-white shadow-md backdrop-blur-md hover:bg-brand-dark"
-          >
-            {night ? <Sun size={14} className="text-brand-gold" /> : <Moon size={14} className="text-brand-gold" />}
-            {night ? 'Daytime' : 'Evening lights'}
-          </button>
-        </div>
-
-        {active && (
-          <MobileDock zoneId={active} selection={selection} onChange={(patch) => update(active, patch)} onClose={() => setActive(null)} />
-        )}
-
-        <div className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 items-center justify-between gap-3 p-3 sm:p-4 ${active ? 'hidden lg:flex' : 'flex'}`}>
-          <p className="hidden items-center gap-2 rounded-full bg-brand-dark/70 px-3 py-2 text-[11px] text-white/80 backdrop-blur-md sm:inline-flex">
-            <MousePointerClick size={14} className="text-brand-gold" />
-            {active ? 'Drag to look around · scroll to move closer' : 'Click an area to open it · drag to orbit · scroll to zoom'}
-          </p>
-          {active && (
-            <button
-              type="button"
-              onClick={() => setActive(null)}
-              className="pointer-events-auto ml-auto inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-bold text-brand-dark shadow-md backdrop-blur-md hover:bg-white"
-            >
-              <RotateCcw size={14} /> Whole property
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* control panel */}
-      <aside className="flex flex-col rounded-[28px] border border-white/10 bg-white/[0.04] p-5 text-white backdrop-blur-xl sm:p-6 lg:max-h-[80svh] lg:overflow-y-auto" data-lenis-prevent>
-        {zone && <div className="lg:hidden">{overview}</div>}
-        {zone ? (
-          <div key={zone.id} className="hidden animate-fade-up lg:block">
-            <button
-              type="button"
-              onClick={() => setActive(null)}
-              className="mb-4 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white/60 hover:text-brand-gold"
-            >
-              <ArrowLeft size={14} /> All areas
-            </button>
-            <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand-gold">{zone.service}</p>
-            <h3 className="mt-1 font-serif text-3xl">{zone.name}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/65">{zone.blurb}</p>
-
-            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">1 · Design style</p>
-            <div className="mt-3 space-y-2">
-              {zone.layouts.map((l) => {
-                const on = selection[zone.id].layout === l.id;
-                return (
-                  <button
-                    key={l.id}
-                    type="button"
-                    onClick={() => update(zone.id, { layout: l.id })}
-                    aria-pressed={on}
-                    className={`flex w-full items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-all duration-300 ${
-                      on ? 'border-brand-gold bg-brand-gold/10' : 'border-white/10 hover:border-white/35'
-                    }`}
-                  >
-                    <span
-                      className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                        on ? 'border-brand-gold bg-brand-gold text-brand-dark' : 'border-white/30'
-                      }`}
-                    >
-                      {on && <Check size={12} strokeWidth={3} />}
-                    </span>
-                    <span>
-                      <span className="block text-sm font-semibold">{l.name}</span>
-                      <span className="block text-xs text-white/55">{l.detail}</span>
-                    </span>
-                  </button>
-                );
-              })}
+            <h3 className="mb-2.5 mt-6 font-display text-xl uppercase leading-none">House</h3>
+            <div className="grid grid-cols-3 gap-2">
+              {HOUSES.map((h) => (
+                <button key={h.id} type="button" aria-pressed={design.house === h.id} onClick={() => setDesign((d) => ({ ...d, house: h.id }))} className={`${chip(design.house === h.id)} p-1.5`}>
+                  <span className="block h-7 border border-black/10" style={{ background: h.swatch }} />
+                  <span className="block px-0.5 pt-1.5 text-[13px] font-semibold leading-tight">{h.name}</span>
+                </button>
+              ))}
             </div>
-
-            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.2em] text-white/50">2 · Material</p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-              {zone.finishes.map((f) => {
-                const on = selection[zone.id].finish === f.id;
-                return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    onClick={() => update(zone.id, { finish: f.id })}
-                    aria-pressed={on}
-                    className={`group overflow-hidden rounded-2xl border text-left transition-all duration-300 ${
-                      on ? 'border-brand-gold ring-2 ring-brand-gold/40' : 'border-white/10 hover:border-white/40'
-                    }`}
-                  >
-                    <span className="block aspect-[4/3] overflow-hidden">
-                      <img
-                        src={swatch(zone.id, f.id)}
-                        alt=""
-                        loading="lazy"
-                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
-                      />
-                    </span>
-                    <span className="block px-3 py-2.5">
-                      <span className="block text-sm font-semibold leading-tight">{f.name}</span>
-                      <span className="block text-[11px] text-white/55">{f.detail}</span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <Link to={zone.servicePath} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-brand-gold hover:text-white">
-              About {zone.service.toLowerCase()} <ArrowRight size={15} />
-            </Link>
           </div>
-        ) : (
-          overview
         )}
-
-        <div className="mt-auto pt-6">
-          <Link
-            to="/quote"
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-brand-gold px-6 py-4 text-sm font-bold uppercase tracking-wider text-brand-dark transition-colors hover:bg-white"
-          >
-            Get an estimate for this look <ArrowRight size={16} />
-          </Link>
-          <p className="mt-3 text-center text-[11px] leading-relaxed text-white/45">
-            A sample property for inspiration. We plan layout and materials around your own site.
-          </p>
-        </div>
+        <div className="sticky bottom-0 bg-[#f1ece2] p-4 shadow-[0_-1px_0_#cfc6b6]">{cta}</div>
       </aside>
+
+      {/* ---- phone and tablet dock: the view stays visible above it ---- */}
+      <div className="shrink-0 bg-[#f1ece2] px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 side:hidden">
+        {zone && c && editor ? (
+          <>
+            <div className="flex items-center gap-3">
+              <button type="button" onClick={() => open(null)} aria-label="Back to the whole property" className="-ml-1 flex h-10 w-10 items-center justify-center"><ArrowLeft size={20} /></button>
+              <div className="min-w-0 flex-1">
+                <h2 className="truncate font-display text-2xl uppercase leading-none">{zone.name}</h2>
+                {c.on && quantities[zone.id] && <p className="mt-0.5 text-[13px] text-[#6b655b]">{[quantities[zone.id]!.paving && `${quantities[zone.id]!.paving} sq ft`, quantities[zone.id]!.face && `${quantities[zone.id]!.face} sq ft of face`, quantities[zone.id]!.courses && `${quantities[zone.id]!.courses} courses`].filter(Boolean).join(', ')}</p>}
+              </div>
+              <Switch on={c.on} name={zone.name} onClick={() => edit(zone.id, (q) => ({ ...q, on: !q.on }))} />
+            </div>
+            <div className="mt-2 flex border-b border-[#cfc6b6]" role="tablist">
+              {tabs.map((t) => (
+                <button key={t} type="button" role="tab" aria-selected={tabOn === t} onClick={() => setTab(t)} className={`-mb-px flex-1 border-b-2 py-2.5 text-sm font-semibold ${tabOn === t ? 'border-[#1b1c1d]' : 'border-transparent text-[#6b655b]'}`}>{TABS[t]}</button>
+              ))}
+            </div>
+            <div className="mt-3 h-[132px] overflow-y-auto" data-lenis-prevent><Choices {...editor} tab={tabOn} row /></div>
+          </>
+        ) : (
+          <>
+            {styles}
+            <div className="no-scrollbar -mx-4 my-3 flex gap-2 overflow-x-auto px-4">
+              {ZONES.map((z) => {
+                const q = design.zones[z.id];
+                return (
+                  <button key={z.id} type="button" onClick={() => open(z.id)} className={`${chip(false)} w-[108px] shrink-0 p-1.5 ${q.on ? '' : 'opacity-50'}`}>
+                    <StoneSample blend={q.blend} pattern={q.pattern} span={0.9} className="h-12" />
+                    <span className="block truncate px-0.5 pt-1.5 text-[13px] font-semibold">{z.name}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+        {cta}
+      </div>
+
+      {asking && <EstimateSheet design={design} touched={touched.length ? touched : active ? [active] : []} onClose={() => setAsking(false)} onSend={send} />}
     </div>
   );
 };

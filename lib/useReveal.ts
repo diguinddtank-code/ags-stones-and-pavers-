@@ -4,7 +4,7 @@ import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK } from './motion';
 /**
  * Declarative scroll motion for a section. Mark elements inside `scope` with:
  *
- *   data-split              heading: words rise out of a mask
+ *   data-split              heading: lines are set down from above, bottom line first, like courses
  *   data-reveal             fade + rise (value: "up" | "left" | "right" | "scale" | "fade")
  *   data-reveal-stagger     direct children reveal one after another
  *   data-clip               image wrapper: wipes open while the image settles from zoom
@@ -15,36 +15,42 @@ import { gsap, ScrollTrigger, SplitText, useGSAP, MOTION_OK } from './motion';
  * Everything is skipped for prefers-reduced-motion, and content stays visible
  * if JavaScript never runs (initial states are applied by GSAP, not CSS).
  */
+// A page and a section inside it may both call useReveal. The first one keeps the element:
+// two gsap.from() on the same node would leave it stuck at its hidden start.
+const taken = new WeakSet<Element>();
+
 export function useReveal(scope: RefObject<HTMLElement | null>) {
   useGSAP(
     () => {
       const root = scope.current;
       if (!root) return;
-      const q = gsap.utils.selector(root);
+      const mine: HTMLElement[] = [];
+      const q = (sel: string) =>
+        gsap.utils.toArray<HTMLElement>(sel, root).filter((el) => mine.includes(el) || !taken.has(el)).map((el) => (taken.add(el), mine.push(el), el));
       const mm = gsap.matchMedia();
 
       mm.add(MOTION_OK, () => {
         q('[data-split]').forEach((el: HTMLElement) => {
           SplitText.create(el, {
-            type: 'words',
-            mask: 'words',
+            type: 'lines',
+            mask: 'lines',
             autoSplit: true,
             onSplit: (self) =>
-              gsap.from(self.words, {
-                yPercent: 110,
-                duration: 1.1,
-                ease: 'expo.out',
-                stagger: 0.06,
+              gsap.from(self.lines, {
+                yPercent: -112,
+                duration: 0.5,
+                ease: 'power2.in',
+                stagger: { each: 0.11, from: 'end' },
                 scrollTrigger: { trigger: el, start: 'top 88%', once: true },
               }),
           });
         });
 
         const offsets: Record<string, gsap.TweenVars> = {
-          up: { y: 56 },
-          left: { x: -64 },
-          right: { x: 64 },
-          scale: { scale: 0.92, y: 24 },
+          up: { y: -22 },
+          left: { x: -28 },
+          right: { x: 28 },
+          scale: { y: -22 },
           fade: {},
         };
         q('[data-reveal]').forEach((el: HTMLElement) => {
@@ -52,8 +58,8 @@ export function useReveal(scope: RefObject<HTMLElement | null>) {
           gsap.from(el, {
             ...from,
             autoAlpha: 0,
-            duration: 1.1,
-            ease: 'expo.out',
+            duration: 0.5,
+            ease: 'power1.inOut',
             delay: Number(el.dataset.delay || 0),
             scrollTrigger: { trigger: el, start: 'top 90%', once: true },
           });
@@ -61,11 +67,11 @@ export function useReveal(scope: RefObject<HTMLElement | null>) {
 
         q('[data-reveal-stagger]').forEach((group: HTMLElement) => {
           gsap.from(group.children, {
-            y: 40,
+            y: -34,
             autoAlpha: 0,
-            duration: 1,
-            ease: 'expo.out',
-            stagger: 0.09,
+            duration: 0.42,
+            ease: 'power2.in',
+            stagger: 0.07,
             scrollTrigger: { trigger: group, start: 'top 88%', once: true },
           });
         });
@@ -132,6 +138,7 @@ export function useReveal(scope: RefObject<HTMLElement | null>) {
       });
 
       ScrollTrigger.refresh();
+      return () => mine.forEach((el) => taken.delete(el));
     },
     { scope }
   );

@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { Plus, Minus, HelpCircle } from 'lucide-react';
+import React, { useRef, useState } from 'react';
+import { Plus } from 'lucide-react';
+import { useReveal } from '../lib/useReveal';
 
 const faqs = [
   {
@@ -27,24 +28,7 @@ const faqs = [
 export const FAQ: React.FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const sectionRef = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.1 });
-
-    if (sectionRef.current) {
-        const fadeEls = sectionRef.current.querySelectorAll('.fade-in-section');
-        fadeEls.forEach(el => observer.observe(el));
-    }
-
-    return () => observer.disconnect();
-  }, []);
+  useReveal(sectionRef);
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
@@ -65,63 +49,37 @@ export const FAQ: React.FC = () => {
   };
 
   return (
-    <section ref={sectionRef} id="faq" className="py-24 relative overflow-hidden">
+    <section ref={sectionRef} id="faq" className="bg-[#f8f4ec] py-20 text-soot md:py-28">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(schemaData) }} />
-      
-      {/* BACKGROUND TEXTURE */}
-      <div className="absolute inset-0 bg-white" />
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-12 fade-in-section">
-           <div className="inline-flex items-center justify-center w-12 h-12 bg-brand-dark rounded-lg mb-4 text-brand-gold">
-              <HelpCircle size={24} />
-           </div>
-           <h2 className="font-display text-5xl font-bold uppercase leading-[0.95] text-brand-dark mb-4 md:text-6xl">Paver project questions</h2>
-           <p className="text-lg text-slate-600">Straight answers before you book your free estimate.</p>
+      <div className="mx-auto grid max-w-[1560px] gap-10 px-5 sm:px-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
+        <div>
+          <h2 data-split className="h-section !text-[clamp(2.6rem,4.8vw,4.6rem)]">Paver project questions</h2>
+          <p data-reveal className="mt-5 text-lg text-slate-600">Straight answers before you book your free estimate.</p>
         </div>
-
-        <div className="space-y-4 fade-in-section">
+        <div className="border-t-2 border-soot">
           {faqs.map((faq, index) => {
             const isOpen = openIndex === index;
             return (
-              <div 
-                key={index} 
-                className={`border rounded-xl transition-all duration-300 ${
-                  isOpen ? 'border-brand-gold bg-white shadow-lg' : 'border-slate-200 bg-[#f5f2ec] hover:border-brand-gold/50'
-                }`}
-              >
+              <div key={index} className="border-b border-joint">
                 <h3>
-                  <button 
+                  <button
                     onClick={() => toggleFAQ(index)}
-                    className="w-full flex justify-between items-center p-6 text-left focus:outline-none focus:ring-2 focus:ring-brand-gold focus:ring-inset rounded-xl cursor-pointer select-none"
+                    className="flex w-full items-center justify-between gap-6 py-5 text-left font-display text-[1.65rem] font-bold leading-[1.05] transition-colors hover:text-clay"
                     aria-expanded={isOpen}
                     aria-controls={`faq-answer-${index}`}
                     id={`faq-question-${index}`}
                   >
-                    <span className={`font-display text-xl font-bold ${isOpen ? 'text-brand-dark' : 'text-gray-700'}`}>
-                      {faq.question}
-                    </span>
-                    <span className={`flex-shrink-0 ml-4 p-1 rounded-full border transition-colors ${
-                       isOpen ? 'bg-brand-gold text-brand-dark border-brand-gold' : 'border-slate-400 text-slate-500'
-                    }`}>
-                       {isOpen ? <Minus size={16} /> : <Plus size={16} />}
-                    </span>
+                    {faq.question}
+                    <Plus size={24} aria-hidden="true" className={`shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-45' : ''}`} />
                   </button>
                 </h3>
-                
-                <div 
+                <div
                   id={`faq-answer-${index}`}
                   role="region"
                   aria-labelledby={`faq-question-${index}`}
-                  className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
-                    isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-                  }`}
+                  className={`grid transition-[grid-template-rows,visibility] duration-200 ${isOpen ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'}`}
                 >
-                  <div className="overflow-hidden">
-                    <div className="p-6 pt-0 text-gray-600 leading-relaxed border-t border-brand-gold/10 mt-2">
-                      {faq.answer}
-                    </div>
-                  </div>
+                  <div className="overflow-hidden"><p className="max-w-[68ch] pb-6 text-[17px] leading-relaxed text-slate-600">{faq.answer}</p></div>
                 </div>
               </div>
             );

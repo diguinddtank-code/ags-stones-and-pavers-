@@ -2,6 +2,15 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "ags-studio",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "-e",
+        "process.env.PORT='3021';import('./node_modules/tsx/dist/esm/api/index.mjs').then(m=>{m.register();return import('./server.ts')})"
+      ],
+      "port": 3021
+    },
+    {
       "name": "ags-dev",
       "runtimeExecutable": "npm",
       "runtimeArgs": [

@@ -4,6 +4,7 @@ import { buildFaqs, pageMeta } from './serviceFaqs';
 import { cities, wallPermitAnswer } from './cities';
 import { localPrefixes, localPageUrl } from './localPages';
 import { blogPosts } from './blogData';
+import { STUDIO, studioFaqs } from './studioInfo';
 
 // Machine-readable files for AI assistants and feed readers. All of them are
 // written at build time (scripts/prerender.mjs) from the same data as the pages,
@@ -41,6 +42,10 @@ ${identity()}
 ## Services
 
 ${CORE_SERVICE_IDS.map((id) => `- [${serviceDataDb[id].name}](${url(`/service/${id}`)})`).join('\n')}
+
+## Planning tool
+
+- [${STUDIO.name}](${url(STUDIO.path)}): ${STUDIO.description}
 
 ## Local pages
 
@@ -81,6 +86,13 @@ ${s.overviewParagraphs.map(plain).join('\n\n')}
 
 ${buildFaqs(pageMeta[id].kind).map((f) => `Q: ${f.q}\nA: ${f.a}`).join('\n\n')}`;
 }).join('\n\n')}
+
+## ${STUDIO.name}
+${url(STUDIO.path)}
+
+${STUDIO.description}
+
+${studioFaqs.map((f) => `Q: ${f.q}\nA: ${f.a}`).join('\n\n')}
 
 ## Retaining wall permits by city
 

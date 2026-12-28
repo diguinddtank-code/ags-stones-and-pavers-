@@ -115,36 +115,22 @@ export const ServiceFieldworkSection: React.FC<Props> = ({ kind }) => {
   const isTwoSceneLayout = fieldwork.scenes.length === 2;
 
   return (
-    <section className="bg-[#1c2024] px-5 py-16 text-white sm:px-8 md:py-24" aria-labelledby="service-fieldwork-heading">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-8 grid gap-5 md:mb-12 md:grid-cols-[1fr_0.7fr] md:items-end md:gap-12">
-          <div>
-            <p className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#d4bd77]">During the work</p>
-            <h2 id="service-fieldwork-heading" className="max-w-2xl font-display text-4xl font-bold uppercase leading-[0.95] md:text-5xl">
-              {fieldwork.title}
-            </h2>
-          </div>
-          <div>
-            <p className="max-w-xl leading-relaxed text-white/75">{fieldwork.description}</p>
-          </div>
+    <section className="bg-soot py-16 text-white md:py-24" aria-labelledby="service-fieldwork-heading">
+      <div className="mx-auto max-w-[1560px] px-3 sm:px-8">
+        <div className="mb-8 grid gap-5 px-2 sm:px-0 md:mb-12 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <h2 id="service-fieldwork-heading" className="h-section">{fieldwork.title}</h2>
+          <p className="max-w-xl text-lg leading-relaxed text-white/75 lg:justify-self-end">{fieldwork.description}</p>
         </div>
-
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4">
+        <div className={`grid grid-cols-2 gap-[5px] ${isTwoSceneLayout ? '' : 'lg:grid-cols-[1.5fr_1fr] lg:grid-rows-2'}`}>
           {fieldwork.scenes.map((scene, index) => (
-            <figure
-              key={`${kind}-${scene.image}`}
-              className={`${index === 0 && !isTwoSceneLayout ? 'col-span-2 md:col-span-1' : ''} group relative min-w-0 overflow-hidden bg-white/5`}
-            >
+            <figure key={`${kind}-${scene.image}`} className={`relative min-w-0 overflow-hidden ${index === 0 && !isTwoSceneLayout ? 'col-span-2 lg:col-span-1 lg:row-span-2' : ''}`}>
               <Img
                 src={scene.image}
                 alt={scene.alt}
-                className={`w-full object-cover transition-transform duration-700 group-hover:scale-[1.025] ${index === 0 ? 'aspect-[16/10]' : 'aspect-[4/3] md:aspect-[16/10]'}`}
-                loading="lazy"
-                decoding="async"
+                sizes="(min-width: 1024px) 60vw, 100vw"
+                className={`w-full object-cover ${index === 0 && !isTwoSceneLayout ? 'aspect-[16/10] lg:absolute lg:inset-0 lg:aspect-auto lg:h-full' : 'aspect-[4/3] lg:aspect-[16/10]'}`}
               />
-              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-4 pb-4 pt-12 sm:px-5 sm:pb-5">
-                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-white sm:text-sm">{scene.label}</span>
-              </figcaption>
+              <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-3 pb-3 pt-12 font-display text-lg font-bold uppercase leading-none sm:px-5 sm:pb-4 sm:text-2xl">{scene.label}</figcaption>
             </figure>
           ))}
         </div>

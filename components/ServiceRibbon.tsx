@@ -7,7 +7,7 @@ import { activePlatforms, Platform } from '../lib/business';
  * (CC0); the Google "G" is drawn with its four official colors. Brand names and
  * logos belong to their owners.
  */
-const ICON = 'h-7 w-7 shrink-0 md:h-8 md:w-8';
+const ICON = 'h-5 w-5 shrink-0 sm:h-6 sm:w-6';
 
 const GoogleG = () => (
   <svg viewBox="0 0 48 48" aria-hidden="true" className={ICON}>
@@ -36,7 +36,7 @@ const LOGOS: Record<Platform['id'], { mark: React.ReactNode; showName: boolean }
   google: { mark: <GoogleG />, showName: true },
   yelp: { mark: <Glyph path={siYelp.path} fill="#FF1A1A" />, showName: true },
   nextdoor: {
-    mark: <Glyph path={siNextdoor.path} fill="#8ED500" viewBox="0 10 24 4" className="h-5 w-auto shrink-0 md:h-6" />,
+    mark: <Glyph path={siNextdoor.path} fill="#8ED500" viewBox="0 10 24 4" className="h-4 w-auto shrink-0 sm:h-5" />,
     showName: false, // the Nextdoor logo is its wordmark
   },
   thumbtack: { mark: <Glyph path={siThumbtack.path} fill="#009FD9" knockout />, showName: true },
@@ -50,44 +50,8 @@ export const ServiceRibbon: React.FC = () => {
   const platforms = activePlatforms();
   if (platforms.length === 0) return null;
 
-  // Each half of the loop must be wider than the screen for a seamless marquee.
-  const half: Platform[] = [];
-  while (half.length < 10) half.push(...platforms);
-
-  const row = (copy: number) => (
-    <ul className="flex shrink-0 items-center" aria-hidden={copy > 0 || undefined}>
-      {half.map((p, i) => {
-        const logo = LOGOS[p.id];
-        const decorative = copy > 0 || i >= platforms.length;
-        const content = (
-          <>
-            {logo.mark}
-            {logo.showName ? (
-              <span className="whitespace-nowrap font-display text-xl font-bold uppercase tracking-wide md:text-2xl">{p.name}</span>
-            ) : (
-              <span className="sr-only">{p.name}</span>
-            )}
-          </>
-        );
-        const cls = 'flex items-center gap-3 px-8 py-1 text-white transition-transform duration-300 hover:scale-105 md:px-12';
-        return (
-          <li key={`${copy}-${i}`} className="flex items-center">
-            {p.url ? (
-              <a href={p.url} target="_blank" rel="noopener noreferrer" tabIndex={decorative ? -1 : undefined} aria-label={decorative ? undefined : `AGS Stones and Pavers on ${p.name}`} className={cls}>
-                {content}
-              </a>
-            ) : (
-              <span className={cls}>{content}</span>
-            )}
-            <span aria-hidden="true" className="h-6 w-px bg-white/15" />
-          </li>
-        );
-      })}
-    </ul>
-  );
-
   return (
-    <section aria-label="Platforms where AGS Stones and Pavers is listed" className="relative overflow-hidden border-y border-white/10 bg-brand-dark py-3.5 md:py-4">
+    <section aria-label="Platforms where AGS Stones and Pavers is listed" className="bg-soot text-white">
       {/* Instagram's official gradient, shared by every Instagram mark in the strip */}
       <svg aria-hidden="true" width="0" height="0" className="absolute">
         <defs>
@@ -101,12 +65,23 @@ export const ServiceRibbon: React.FC = () => {
           </radialGradient>
         </defs>
       </svg>
-      <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-12 bg-gradient-to-r from-brand-dark to-transparent md:w-32" />
-      <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-12 bg-gradient-to-l from-brand-dark to-transparent md:w-32" />
-      <div className="ribbon-track flex w-max hover:[animation-play-state:paused]">
-        {row(0)}
-        {row(1)}
-      </div>
+      <ul className="mx-auto grid max-w-7xl grid-cols-3 gap-y-1 px-3 py-5 sm:flex sm:flex-wrap sm:justify-between sm:px-8 md:py-6">
+        {platforms.map((p) => {
+          const logo = LOGOS[p.id];
+          const content = (
+            <>
+              {logo.mark}
+              {logo.showName ? <span className="whitespace-nowrap font-display text-base font-bold uppercase tracking-wide sm:text-xl">{p.name}</span> : <span className="sr-only">{p.name}</span>}
+            </>
+          );
+          const cls = 'flex min-h-[44px] items-center justify-center gap-2 px-1 opacity-85 transition-opacity hover:opacity-100 sm:gap-2.5';
+          return (
+            <li key={p.id}>
+              {p.url ? <a href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`AGS Stones and Pavers on ${p.name}`} className={cls}>{content}</a> : <span className={cls}>{content}</span>}
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 };

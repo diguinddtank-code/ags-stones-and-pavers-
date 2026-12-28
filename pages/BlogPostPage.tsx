@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowRight, Calendar, Check, CheckCircle2, ChevronRight, Clock, HardHat, Layers, MapPin, Phone, ShieldCheck, ListChecks, BookOpen } from 'lucide-react';
+import { ArrowRight, ChevronRight } from 'lucide-react';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { SEO } from '../components/SEO';
@@ -25,37 +25,16 @@ const ESTIMATE_POINTS = ['We come out and measure', 'Written estimate', 'No obli
 
 /** "Planning a project?" box: sticky sidebar on desktop, inline card on phones. */
 const EstimateBox: React.FC<{ className?: string }> = ({ className = '' }) => (
-  <div className={`overflow-hidden rounded-xl border-t-4 border-brand-gold bg-[#1c2024] p-6 text-white shadow-[0_30px_60px_-30px_rgba(15,17,21,0.6)] ${className}`}>
-    <p className="eyebrow mb-2 text-brand-gold">Planning a project?</p>
-    <p className="font-display text-3xl font-bold uppercase leading-[0.95]">Free on-site estimate</p>
-    <ul className="mt-4 space-y-2">
-      {ESTIMATE_POINTS.map((p) => (
-        <li key={p} className="flex items-center gap-2.5 text-[15px] font-medium text-white/85">
-          <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-dark">
-            <Check size={12} strokeWidth={3} />
-          </span>
-          {p}
-        </li>
-      ))}
+  <div className={`on-dark bg-soot p-6 text-white ${className}`}>
+    <p className="font-display text-4xl font-bold uppercase leading-[0.9]">Free on-site estimate</p>
+    <ul className="mt-4 divide-y divide-white/15 border-y border-white/15">
+      {ESTIMATE_POINTS.map((p) => <li key={p} className="py-2.5">{p}</li>)}
     </ul>
-    <div className="mt-6 flex flex-col gap-3">
-      <Link
-        to="/quote"
-        className="group inline-flex items-center justify-center gap-2 rounded-md bg-brand-gold px-6 py-4 font-display text-lg font-bold uppercase tracking-wide text-brand-dark transition-colors hover:bg-brand-goldHover"
-      >
-        Get my free estimate <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" />
-      </Link>
-      <a
-        href={BUSINESS.phoneHref}
-        className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-white/30 px-6 py-3.5 font-display text-lg font-bold uppercase tracking-wide text-white transition-colors hover:border-brand-gold hover:text-brand-gold"
-      >
-        <Phone size={18} /> {BUSINESS.phoneDisplay}
-      </a>
+    <div className="mt-5 flex flex-col gap-[5px]">
+      <Link to="/quote" className="btn btn-gold">Get my free estimate <ArrowRight size={18} aria-hidden="true" /></Link>
+      <a href={BUSINESS.phoneHref} className="btn btn-line">{BUSINESS.phoneDisplay}</a>
     </div>
-    <div className="mt-5 space-y-1.5 border-t border-white/10 pt-4 text-xs font-medium text-white/60">
-      <p className="flex items-center gap-2"><Clock size={13} className="text-brand-gold" /> {BUSINESS.hours.display}</p>
-      <p className="flex items-center gap-2"><ShieldCheck size={13} className="text-brand-gold" /> Licensed &amp; insured · In-house crews</p>
-    </div>
+    <p className="mt-4 text-[15px] leading-relaxed text-white/70">{BUSINESS.hours.display}. Licensed &amp; insured, in-house crews.</p>
   </div>
 );
 
@@ -92,7 +71,7 @@ export const BlogPostPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#f5f2ec] font-sans text-brand-dark">
+    <div className="min-h-screen flex flex-col bg-[#f1ece2] font-sans text-brand-dark">
       <SEO
         title={post.seoTitle ?? `${post.title} | AGS Stones`}
         description={description}
@@ -110,74 +89,71 @@ export const BlogPostPage: React.FC = () => {
       <main className="flex-grow pt-24 md:pt-32 lg:pt-40">
         <article>
           {/* Article header */}
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1300px] px-5 sm:px-8">
             <nav aria-label="Breadcrumb" className="mb-6">
-              <ol className="flex flex-wrap items-center gap-2 text-xs font-medium text-slate-500">
-                <li><Link to="/" className="transition-colors hover:text-[#a8661f]">Home</Link></li>
+              <ol className="flex flex-wrap items-center gap-2 text-[15px] text-slate-600">
+                <li><Link to="/" className="transition-colors hover:text-[#9c4a2c]">Home</Link></li>
                 <li aria-hidden="true"><ChevronRight size={12} className="text-slate-400" /></li>
-                <li><Link to="/blog" className="transition-colors hover:text-[#a8661f]">Blog</Link></li>
+                <li><Link to="/blog" className="transition-colors hover:text-[#9c4a2c]">Blog</Link></li>
                 <li aria-hidden="true"><ChevronRight size={12} className="text-slate-400" /></li>
                 <li className="max-w-[220px] truncate font-semibold text-brand-dark sm:max-w-md" aria-current="page">{post.title}</li>
               </ol>
             </nav>
 
-            <header className="mb-8 max-w-4xl">
+            <header className="mb-8 max-w-5xl">
               <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <span className="rounded bg-[#1c2024] px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-gold">
+                <span className="font-semibold text-clay">
                   {post.badge}
                 </span>
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <Calendar size={13} /> {post.dateModified !== post.datePublished && 'Updated '}
+                <span className="flex items-center gap-1.5 text-[15px] text-slate-600">
+                  {post.dateModified !== post.datePublished && 'Updated '}
                   <time dateTime={post.dateModified}>{formatDate(post.dateModified)}</time>
                 </span>
-                <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
-                  <Clock size={13} /> {post.readTime}
+                <span className="flex items-center gap-1.5 text-[15px] text-slate-600">
+                  {post.readTime}
                 </span>
               </div>
-              <h1 className="font-display text-[2.3rem] font-bold uppercase leading-[0.95] tracking-[-0.01em] text-[#1c2024] sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-[2.6rem] font-bold uppercase leading-[0.88] tracking-[-0.012em] sm:text-6xl lg:text-[5.2rem]">
                 {post.title}
               </h1>
 
               <div className="mt-6 flex flex-col gap-3 border-y border-black/10 py-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-3.5">
-                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#1c2024] font-display text-sm font-bold text-brand-gold">AGS</div>
                   <div>
                     <p className="m-0 flex items-center gap-1.5 text-sm font-bold text-brand-dark">
-                      Written by the AGS Stones Hardscape Team <CheckCircle2 size={15} className="text-[#a8661f]" />
+                      Written by the AGS Stones Hardscape Team
                     </p>
-                    <p className="m-0 text-xs text-slate-500">Hardscape installers based in {BUSINESS.address.city}, GA</p>
+                    <p className="m-0 text-sm text-slate-500">Hardscape installers based in {BUSINESS.address.city}, GA</p>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-brand-dark">
-                  <ShieldCheck size={16} className="text-[#a8661f]" /> Licensed &amp; Insured
+                <span className="inline-flex items-center gap-1.5 text-base font-semibold text-brand-dark">
+                  Licensed &amp; Insured
                 </span>
               </div>
             </header>
 
-            <div className="mb-10 aspect-[16/9] w-full overflow-hidden rounded-xl bg-slate-200 shadow-[0_30px_60px_-30px_rgba(15,17,21,0.5)] md:mb-14">
+            <div className="mb-10 aspect-[16/9] w-full overflow-hidden bg-slate-200 md:mb-14 lg:aspect-[21/9]">
               <Img src={post.image} alt={post.alt} sizes="(min-width: 1152px) 1088px, 100vw" className="h-full w-full object-cover" fetchPriority="high" loading="eager" />
             </div>
           </div>
 
           {/* Body + sticky estimate sidebar */}
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[1300px] px-5 sm:px-8">
             <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-14">
               <div className="min-w-0">
                 {post.quickAnswer && (
-                  <section className="mb-6 rounded-xl bg-[#1c2024] p-6 text-white sm:p-8">
+                  <section className="mb-6 rounded-xl bg-[#1b1c1d] p-6 text-white sm:p-8">
                     <h2 className="m-0 mb-3 font-display text-2xl font-bold uppercase text-brand-gold">Short answer</h2>
                     <p className="m-0 text-lg leading-relaxed text-white/90">{post.quickAnswer}</p>
                   </section>
                 )}
-                <section className="mb-10 rounded-xl border-l-4 border-brand-gold bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-8">
+                <section className="mb-10 bg-[#d9cfbe] p-6 sm:p-8">
                   <div className="mb-4 flex items-center gap-2">
-                    <ListChecks size={20} className="text-[#a8661f]" />
-                    <h2 className="m-0 font-display text-2xl font-bold uppercase text-[#1c2024]">Key Takeaways</h2>
+                    <h2 className="m-0 font-display text-2xl font-bold uppercase text-[#1b1c1d]">Key Takeaways</h2>
                   </div>
-                  <ul className="space-y-3">
+                  <ul className="divide-y divide-soot/15">
                     {post.keyTakeaways.map((t) => (
-                      <li key={t} className="flex items-start gap-3 leading-relaxed text-slate-700">
-                        <CheckCircle2 size={18} className="mt-1 flex-shrink-0 text-[#a8661f]" />
+                      <li key={t} className="py-3 text-[17px] leading-relaxed">
                         <span>{t}</span>
                       </li>
                     ))}
@@ -185,79 +161,78 @@ export const BlogPostPage: React.FC = () => {
                 </section>
 
                 {/* Readable measure (~70ch); links in body copy use the darker amber for contrast on white */}
-                <div className="mb-10 rounded-xl bg-white p-5 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-10 [&_.bg-brand-dark_a]:text-brand-gold [&_.bg-brand-gold.text-white]:text-brand-dark [&_a]:text-[#a8661f]">
-                  <div className="mx-auto max-w-[70ch]">{post.content}</div>
+                <div className="mb-10 [&_.bg-brand-dark_a]:text-brand-gold [&_.bg-brand-gold.text-white]:text-brand-dark [&_a]:text-[#9c4a2c]">
+                  <div className="max-w-[72ch]">{post.content}</div>
                 </div>
 
                 <EstimateBox className="mb-10 lg:hidden" />
 
-                <section className="mb-10 rounded-xl bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-10">
-                  <p className="eyebrow mb-2 text-[#a8661f]">Frequently asked questions</p>
-                  <h2 className="mb-6 font-display text-3xl font-bold uppercase leading-[0.95] text-[#1c2024] sm:text-4xl">Common questions from homeowners</h2>
-                  <div className="space-y-3">
+                <section className="mb-10 border-t-2 border-soot pt-8">
+                  <h2 className="mb-6 font-display text-3xl font-bold uppercase leading-[0.95] text-[#1b1c1d] sm:text-4xl">Common questions from homeowners</h2>
+                  <div>
                     {post.faqs.map((faq) => (
-                      <details key={faq.q} className="group rounded-lg border border-slate-200 transition-colors open:border-brand-gold/50 open:bg-slate-50">
-                        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 p-4 sm:p-5 [&::-webkit-details-marker]:hidden">
-                          <h3 className="m-0 text-base font-bold leading-snug text-brand-dark sm:text-lg">{faq.q}</h3>
-                          <span className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-md bg-[#1c2024] text-xl leading-none text-brand-gold transition-transform group-open:rotate-45">+</span>
+                      <details key={faq.q} className="group border-b border-joint">
+                        <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-4 py-4 [&::-webkit-details-marker]:hidden">
+                          <h3 className="m-0 font-display text-2xl font-bold leading-[1.05]">{faq.q}</h3>
+                          <span className="shrink-0 text-3xl leading-none transition-transform group-open:rotate-45">+</span>
                         </summary>
-                        <p className="mx-4 border-t border-slate-200 pb-5 pt-4 leading-relaxed text-slate-600 sm:mx-5">{faq.a}</p>
+                        <p className="max-w-[68ch] pb-5 text-[17px] leading-relaxed text-slate-600">{faq.a}</p>
                       </details>
                     ))}
                   </div>
                 </section>
 
                 {post.sources && (
-                  <section className="mb-10 rounded-xl bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-10">
-                    <h2 className="mb-4 font-display text-2xl font-bold uppercase text-[#1c2024]">Sources</h2>
+                  <section className="mb-10 border-t-2 border-soot pt-8">
+                    <h2 className="mb-4 font-display text-2xl font-bold uppercase text-[#1b1c1d]">Sources</h2>
                     <ul className="space-y-2 text-[15px]">
                       {post.sources.map((s) => (
                         <li key={s.url}>
-                          <a href={s.url} target="_blank" rel="noreferrer" className="break-words text-[#a8661f] underline underline-offset-2">{s.name}</a>
+                          <a href={s.url} target="_blank" rel="noreferrer" className="break-words text-[#9c4a2c] underline underline-offset-2">{s.name}</a>
                         </li>
                       ))}
                     </ul>
                   </section>
                 )}
 
-                <section className="mb-12 rounded-xl bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] sm:p-10">
-                  <h2 className="mb-8 font-display text-3xl font-bold uppercase leading-[0.95] text-[#1c2024]">Explore services &amp; local pages</h2>
-                  <div className="grid grid-cols-1 gap-8 text-[15px] sm:grid-cols-2 xl:grid-cols-3">
+                <section className="mb-12 border-t-2 border-soot pt-8">
+                  <h2 className="mb-8 font-display text-3xl font-bold uppercase leading-[0.95] text-[#1b1c1d]">Explore services &amp; local pages</h2>
+                  <div className="grid grid-cols-1 gap-10 text-base sm:grid-cols-2">
                     <div>
-                      <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
-                        <Layers size={14} className="text-[#a8661f]" /> Related services
+                      <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-500">
+                        Related services
                       </h3>
                       <ul className="space-y-1">
                         {[...post.relatedServices, ...coreServices.filter((s) => !post.relatedServices.some((r) => r.path === s.path))].slice(0, 6).map((s) => (
                           <li key={s.path}>
-                            <Link to={s.path} className="block py-1 text-slate-700 transition-colors hover:text-[#a8661f]">→ {s.name}</Link>
+                            <Link to={s.path} className="block py-1 text-slate-700 transition-colors hover:text-[#9c4a2c]">{s.name}</Link>
                           </li>
                         ))}
                       </ul>
                     </div>
-                    <div>
-                      <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
-                        <MapPin size={14} className="text-[#a8661f]" /> Service areas
+                    <div className="sm:col-span-2">
+                      <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-500">
+                        Service areas
                       </h3>
                       <ul className="space-y-1">
                         {cities.slice(0, 7).map((c) => (
                           <li key={c.id}>
-                            <Link to={localPageUrl('stone-patios', c.id)} className="block py-1 text-slate-700 transition-colors hover:text-[#a8661f]">
-                              → Patios in {c.name}, GA
+                            <Link to={localPageUrl('stone-patios', c.id)} className="block py-1 text-slate-700 transition-colors hover:text-[#9c4a2c]">
+                              Patios in {c.name}, GA
                             </Link>
                           </li>
                         ))}
-                        <li><Link to="/service-areas" className="block py-1 font-bold text-brand-dark hover:text-[#a8661f]">All Service Areas</Link></li>
+                        <li><Link to="/service-areas" className="block py-1 font-bold text-brand-dark hover:text-[#9c4a2c]">All Service Areas</Link></li>
                       </ul>
                     </div>
                     <div className="sm:col-span-2 xl:col-span-1">
-                      <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
-                        <BookOpen size={14} className="text-[#a8661f]" /> More guides
+                      <h3 className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-500">
+                        More guides
                       </h3>
-                      <ul className="space-y-1">
+                      <ul className="gap-x-10 sm:columns-2">
                         {blogPosts.filter((p) => p.slug !== post.slug).map((p) => (
-                          <li key={p.slug}>
-                            <Link to={`/blog/${p.slug}`} className="block py-1 text-slate-700 transition-colors hover:text-[#a8661f]">→ {p.title}</Link>
+                          <li key={p.slug} className="break-inside-avoid">
+                            <Link to={`/blog/${p.slug}`} className="block py-1.5 text-slate-700 transition-colors hover:text-[#9c4a2c]">{p.title}</Link>
                           </li>
                         ))}
                       </ul>
@@ -270,15 +245,15 @@ export const BlogPostPage: React.FC = () => {
                 <div className="sticky top-28 space-y-5">
                   <EstimateBox />
                   {post.relatedServices.length > 0 && (
-                  <div className="rounded-xl bg-white p-5 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)]">
-                    <p className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">
-                      <HardHat size={14} className="text-[#a8661f]" /> Services in this guide
+                  <div className="border-t-2 border-soot pt-4">
+                    <p className="mb-3 flex items-center gap-2 text-base font-semibold text-slate-500">
+                      Services in this guide
                     </p>
                     <ul className="space-y-0.5">
                       {post.relatedServices.slice(0, 4).map((s) => (
                         <li key={s.path}>
-                          <Link to={s.path} className="flex items-center justify-between gap-2 py-1.5 text-[15px] font-semibold text-slate-700 transition-colors hover:text-[#a8661f]">
-                            {s.name} <ArrowRight size={14} className="shrink-0 text-[#a8661f]" />
+                          <Link to={s.path} className="flex items-center justify-between gap-2 py-1.5 text-[15px] font-semibold text-slate-700 transition-colors hover:text-[#9c4a2c]">
+                            {s.name} <ArrowRight size={14} className="shrink-0 text-[#9c4a2c]" />
                           </Link>
                         </li>
                       ))}
@@ -291,20 +266,20 @@ export const BlogPostPage: React.FC = () => {
 
             <section className="border-t border-black/10 pb-16 pt-12 md:pb-20">
               <div className="mb-8 flex items-end justify-between gap-4">
-                <h2 className="font-display text-3xl font-bold uppercase leading-[0.95] text-[#1c2024] sm:text-4xl">Related guides</h2>
-                <Link to="/blog" className="inline-flex min-h-[44px] shrink-0 items-center gap-1 font-display text-base font-bold uppercase tracking-wide text-brand-dark hover:text-[#a8661f]">
-                  View all <ArrowRight size={16} className="text-[#a8661f]" />
+                <h2 className="font-display text-3xl font-bold uppercase leading-[0.95] text-[#1b1c1d] sm:text-4xl">Related guides</h2>
+                <Link to="/blog" className="inline-flex min-h-[44px] shrink-0 items-center gap-1 font-display text-base font-bold uppercase tracking-wide text-brand-dark hover:text-[#9c4a2c]">
+                  View all <ArrowRight size={16} className="text-[#9c4a2c]" />
                 </Link>
               </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+              <div className="grid grid-cols-1 gap-[5px] md:grid-cols-3">
                 {related.map((r) => (
-                  <Link key={r.slug} to={`/blog/${r.slug}`} className="group flex flex-col overflow-hidden rounded-xl bg-white shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] transition-all hover:-translate-y-1 hover:shadow-[0_30px_60px_-30px_rgba(15,17,21,0.45)]">
+                  <Link key={r.slug} to={`/blog/${r.slug}`} className="group flex flex-col bg-[#e4dccd] transition-colors hover:bg-[#d9cfbe]">
                     <div className="aspect-[16/10] overflow-hidden bg-slate-200">
                       <Img src={r.image} alt={r.alt} loading="lazy" decoding="async" sizes="(min-width: 768px) 33vw, 100vw" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                     </div>
                     <div className="p-5 sm:p-6">
-                      <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#a8661f]">{r.badge}</span>
-                      <h3 className="mt-2 font-display text-xl font-bold uppercase leading-[1] text-[#1c2024] transition-colors group-hover:text-[#a8661f]">{r.title}</h3>
+                      <span className="text-[15px] text-[#9c4a2c]">{r.badge}</span>
+                      <h3 className="mt-2 font-display text-xl font-bold uppercase leading-[1] text-[#1b1c1d] transition-colors group-hover:text-[#9c4a2c]">{r.title}</h3>
                     </div>
                   </Link>
                 ))}

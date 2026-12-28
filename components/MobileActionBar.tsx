@@ -63,22 +63,22 @@ export const MobileActionBar: React.FC = () => {
 
   return (
     <div
-      className={`action-bar fixed inset-x-3 bottom-3 z-40 md:hidden ${visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[140%] opacity-0'}`}
-      style={{ marginBottom: 'env(safe-area-inset-bottom)' }}
+      className={`action-bar bg-soot fixed inset-x-0 bottom-0 z-40 md:hidden ${visible ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-[140%] opacity-0'}`}
+      style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}
       aria-hidden={!visible}
     >
-      <div className="flex items-center gap-2 rounded-xl border border-white/10 bg-brand-dark/95 p-2 shadow-[0_18px_40px_-10px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+      <div className="flex items-center gap-1 bg-soot p-1.5">
         <a
           href={BUSINESS.phoneHref}
           tabIndex={visible ? undefined : -1}
-          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-white/10 py-3.5 font-display text-[15px] font-bold uppercase tracking-wide text-white transition-transform active:scale-95"
+          className="flex flex-1 items-center justify-center gap-2 rounded-lg bg-white/10 py-3.5 font-display text-lg font-bold uppercase leading-none text-white transition-transform active:scale-95"
         >
           <Phone size={16} className="text-brand-gold" /> Call now
         </a>
         <Link
           to="/quote"
           tabIndex={visible ? undefined : -1}
-          className="flex flex-[1.3] items-center justify-center gap-2 rounded-lg bg-brand-gold py-3.5 font-display text-[15px] font-bold uppercase tracking-wide text-brand-dark transition-transform active:scale-95"
+          className="flex flex-[1.3] items-center justify-center gap-2 rounded-lg bg-brand-gold py-3.5 font-display text-lg font-bold uppercase leading-none text-soot transition-transform active:scale-95"
         >
           Free estimate <ArrowRight size={16} />
         </Link>

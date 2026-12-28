@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Check, Clock, HardHat, MapPin, Phone, ShieldCheck, ClipboardCheck, Layers } from 'lucide-react';
+import React, { useEffect, useRef } from 'react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Header } from '../components/Header';
 import { Footer } from '../components/Footer';
 import { SEO } from '../components/SEO';
+import { PageHero } from '../components/PageHero';
 import { Contact } from '../components/Contact';
 import { CtaBand } from '../components/CtaBand';
 import { Img } from '../components/ui/Img';
@@ -40,10 +40,10 @@ const HERO_POINTS = [
 ];
 
 const TRUST = [
-  { icon: ShieldCheck, title: 'Licensed & insured', text: 'Covered for the work on your property.' },
-  { icon: HardHat, title: 'In-house crews', text: 'Our own installers. No subcontractors.' },
-  { icon: ClipboardCheck, title: 'Free on-site estimate', text: 'Measured on site, quoted in writing.' },
-  { icon: Clock, title: 'Open Mon–Fri', text: BUSINESS.hours.display.replace(/^Mon–Fri:\s*/, '') },
+  { title: 'Licensed & insured', text: 'Covered for the work on your property.' },
+  { title: 'In-house crews', text: 'Our own installers. No subcontractors.' },
+  { title: 'Free on-site estimate', text: 'Measured on site, quoted in writing.' },
+  { title: 'Open Mon–Fri', text: BUSINESS.hours.display.replace(/^Mon–Fri:\s*/, '') },
 ];
 
 const SERVICE_LINKS = [
@@ -57,27 +57,11 @@ const SERVICE_LINKS = [
   { to: '/service/landscape-design', label: 'Landscape design' },
 ];
 
-const linkClass = 'font-semibold text-[#1c2024] underline decoration-[#a8661f]/50 underline-offset-4 transition-colors hover:text-[#a8661f]';
+const linkClass = 'font-semibold text-[#1b1c1d] underline decoration-[#9c4a2c]/50 underline-offset-4 transition-colors hover:text-[#9c4a2c]';
 
 export const AboutUsPage: React.FC = () => {
   const mainRef = useRef<HTMLElement>(null);
   useReveal(mainRef);
-
-  const [activeScene, setActiveScene] = useState(0);
-  const [isScenePaused, setIsScenePaused] = useState(false);
-  const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (reduceMotion || isScenePaused) return;
-
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') {
-        setActiveScene((current) => (current + 1) % fieldScenes.length);
-      }
-    }, 5500);
-
-    return () => window.clearInterval(timer);
-  }, [activeScene, isScenePaused, reduceMotion]);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -97,89 +81,30 @@ export const AboutUsPage: React.FC = () => {
       <Header />
 
       <main ref={mainRef} className="flex-grow">
-        {/* Hero */}
-        <section className="relative isolate overflow-hidden bg-brand-dark pb-14 pt-32 text-white sm:pt-36 md:pb-20 lg:pb-24 lg:pt-44">
-          <div className="absolute inset-0 -z-10" aria-hidden="true">
-            <Img
-              src="/images/fieldwork-retaining-wall.jpg"
-              alt=""
-              sizes="100vw"
-              loading="eager"
-              fetchPriority="high"
-              className="hero-photo h-full w-full object-cover object-center"
-            />
-            <div className="absolute inset-0 bg-gradient-to-b from-brand-dark/80 via-brand-dark/70 to-brand-dark/95 md:bg-gradient-to-r md:from-brand-dark/95 md:via-brand-dark/80 md:to-brand-dark/30" />
-          </div>
-
-          <div className="mx-auto w-full max-w-7xl px-5 sm:px-8">
-            <div className="max-w-3xl">
-              <p style={{ '--d': '0.05s' } as React.CSSProperties} className="hero-in eyebrow mb-5 flex items-center gap-2 text-brand-gold">
-                <MapPin size={15} aria-hidden="true" /> About AGS · {city}, {region}
-              </p>
-              <h1 style={{ '--d': '0.15s' } as React.CSSProperties} className="hero-in font-display text-4xl font-bold uppercase leading-[0.95] sm:text-5xl md:text-6xl lg:text-7xl">
-                Paver &amp; patio contractor <span className="text-brand-gold">based in {city}, GA</span>
-              </h1>
-              <p style={{ '--d': '0.3s' } as React.CSSProperties} className="hero-in mt-6 max-w-2xl text-base leading-relaxed text-white/85 sm:text-lg md:text-xl">
-                AGS Stones and Pavers installs paver driveways, patios, retaining walls and outdoor living spaces across Metro Atlanta. We quote it, plan it and build it with our own crews.
-              </p>
-
-              <ul style={{ '--d': '0.4s' } as React.CSSProperties} className="hero-in mt-6 grid gap-2.5 sm:grid-cols-2 md:grid-cols-1">
-                {HERO_POINTS.map((p) => (
-                  <li key={p} className="flex items-center gap-3 text-[15px] font-semibold md:text-base">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-gold text-brand-dark">
-                      <Check size={14} strokeWidth={3} aria-hidden="true" />
-                    </span>
-                    {p}
-                  </li>
-                ))}
-              </ul>
-
-              <div style={{ '--d': '0.5s' } as React.CSSProperties} className="hero-in mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link
-                  to="/quote"
-                  className="group inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-gold px-7 py-4 font-display text-lg font-bold uppercase tracking-wide text-brand-dark transition-colors hover:bg-brand-goldHover sm:w-auto"
-                >
-                  Get my free estimate <ArrowRight size={18} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
-                </Link>
-                <a
-                  href={BUSINESS.phoneHref}
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-md border-2 border-white/40 px-7 py-4 font-display text-lg font-bold uppercase tracking-wide text-white transition-colors hover:border-brand-gold hover:text-brand-gold sm:w-auto"
-                >
-                  <Phone size={18} aria-hidden="true" /> Call {BUSINESS.phoneDisplay}
-                </a>
-              </div>
-              <p style={{ '--d': '0.6s' } as React.CSSProperties} className="hero-in mt-4 flex items-center gap-2 text-sm font-medium text-white/65">
-                <Clock size={15} className="text-brand-gold" aria-hidden="true" /> {BUSINESS.hours.display}
-              </p>
-            </div>
-          </div>
-        </section>
+        <PageHero
+          image="/images/fieldwork-retaining-wall.jpg"
+          title={<>Paver &amp; patio contractor based in {city}, GA</>}
+          text="AGS Stones and Pavers installs paver driveways, patios, retaining walls and outdoor living spaces across Metro Atlanta. We quote it, plan it and build it with our own crews."
+          points={HERO_POINTS}
+        />
 
         {/* Trust strip */}
-        <section aria-label="Why homeowners hire AGS" className="border-b border-black/5 bg-[#f5f2ec]">
-          <ul data-reveal-stagger className="mx-auto grid max-w-7xl grid-cols-1 gap-px bg-black/5 sm:grid-cols-2 lg:grid-cols-4">
-            {TRUST.map(({ icon: Icon, title, text }) => (
-              <li key={title} className="flex items-start gap-4 bg-[#f5f2ec] px-5 py-6 sm:px-8">
-                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#1c2024] text-brand-gold">
-                  <Icon size={20} aria-hidden="true" />
-                </span>
-                <span className="min-w-0">
-                  <span className="block font-display text-xl font-bold uppercase leading-tight text-[#1c2024]">{title}</span>
-                  <span className="mt-0.5 block text-sm leading-snug text-slate-600">{text}</span>
-                </span>
+        <section aria-label="Why homeowners hire AGS" className="bg-soot text-white">
+          <ul className="mx-auto grid max-w-[1560px] grid-cols-2 gap-x-6 gap-y-5 px-5 py-7 sm:px-8 lg:grid-cols-4">
+            {TRUST.map(({ title, text }) => (
+              <li key={title}>
+                <span className="block font-display text-xl font-bold uppercase leading-none sm:text-2xl">{title}</span>
+                <span className="mt-1 block text-[15px] leading-snug text-white/70">{text}</span>
               </li>
             ))}
           </ul>
         </section>
 
         {/* Who we are */}
-        <section className="px-5 py-16 sm:px-8 md:py-24">
-          <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
+        <section className="bg-[#f8f4ec] px-5 py-20 sm:px-8 md:py-28">
+          <div className="mx-auto grid max-w-[1496px] items-center gap-10 lg:grid-cols-[1fr_1fr] lg:gap-16">
             <div className="min-w-0">
-              <p data-reveal className="eyebrow mb-4 flex items-center gap-3 text-[#a8661f]">
-                <span className="block h-0.5 w-10 bg-[#a8661f]" aria-hidden="true" /> Who we are
-              </p>
-              <h2 data-split className="font-display text-4xl font-bold uppercase leading-[0.95] text-[#1c2024] sm:text-5xl lg:text-6xl">
+              <h2 data-split className="h-section !text-[clamp(2.6rem,5vw,4.8rem)]">
                 Local. Hands-on. Accountable for the work.
               </h2>
               <div data-reveal className="mt-6 space-y-4 text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -197,36 +122,36 @@ export const AboutUsPage: React.FC = () => {
                 </p>
               </div>
 
-              <dl data-reveal className="mt-8 grid gap-4 rounded-xl border border-black/5 bg-[#f5f2ec] p-5 text-sm sm:grid-cols-2 sm:p-6">
+              <dl data-reveal className="mt-10 grid gap-x-8 gap-y-5 border-t-2 border-soot pt-6 sm:grid-cols-2">
                 <div className="min-w-0">
-                  <dt className="eyebrow text-[#a8661f]">Office</dt>
-                  <dd className="mt-1 font-semibold text-[#1c2024]">
-                    <a href={BUSINESS.mapUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#a8661f]">
+                  <dt className="text-slate-500">Office</dt>
+                  <dd className="mt-1 font-semibold text-[#1b1c1d]">
+                    <a href={BUSINESS.mapUrl} target="_blank" rel="noopener noreferrer" className="hover:text-[#9c4a2c]">
                       {street}, {city}, {region} {postalCode}
                     </a>
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="eyebrow text-[#a8661f]">Hours</dt>
-                  <dd className="mt-1 font-semibold text-[#1c2024]">{BUSINESS.hours.display}</dd>
+                  <dt className="text-slate-500">Hours</dt>
+                  <dd className="mt-1 font-semibold text-[#1b1c1d]">{BUSINESS.hours.display}</dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="eyebrow text-[#a8661f]">Phone</dt>
-                  <dd className="mt-1 font-semibold text-[#1c2024]">
-                    <a href={BUSINESS.phoneHref} className="hover:text-[#a8661f]">{BUSINESS.phoneDisplay}</a>
+                  <dt className="text-slate-500">Phone</dt>
+                  <dd className="mt-1 font-semibold text-[#1b1c1d]">
+                    <a href={BUSINESS.phoneHref} className="hover:text-[#9c4a2c]">{BUSINESS.phoneDisplay}</a>
                   </dd>
                 </div>
                 <div className="min-w-0">
-                  <dt className="eyebrow text-[#a8661f]">Service area</dt>
-                  <dd className="mt-1 font-semibold text-[#1c2024]">
-                    <Link to="/service-areas" className="hover:text-[#a8661f]">{cities.length} cities in Metro Atlanta</Link>
+                  <dt className="text-slate-500">Service area</dt>
+                  <dd className="mt-1 font-semibold text-[#1b1c1d]">
+                    <Link to="/service-areas" className="hover:text-[#9c4a2c]">{cities.length} cities in Metro Atlanta</Link>
                   </dd>
                 </div>
               </dl>
             </div>
 
             <figure className="min-w-0">
-              <div data-clip className="overflow-hidden rounded-xl bg-[#e5e1d8] shadow-[0_30px_60px_-35px_rgba(15,17,21,0.5)]">
+              <div data-clip className="overflow-hidden rounded-xl bg-[#e5e1d8] ">
                 <Img
                   src="/images/fieldwork-paver-cutting.jpg"
                   alt="Illustrative installer trimming a paver to fit the edge of an outdoor patio"
@@ -239,12 +164,11 @@ export const AboutUsPage: React.FC = () => {
         </section>
 
         {/* How we build */}
-        <section className="bg-[#f5f2ec] px-5 py-16 sm:px-8 md:py-24" aria-labelledby="fieldwork-heading">
-          <div className="mx-auto max-w-7xl">
+        <section className="bg-[#f1ece2] px-5 py-20 sm:px-8 md:py-28" aria-labelledby="fieldwork-heading">
+          <div className="mx-auto max-w-[1496px]">
             <div className="mb-10 grid gap-5 md:mb-14 md:grid-cols-[1fr_0.8fr] md:items-end md:gap-12">
               <div className="min-w-0">
-                <p data-reveal className="eyebrow mb-4 text-[#a8661f]">How we build</p>
-                <h2 id="fieldwork-heading" data-split className="font-display text-4xl font-bold uppercase leading-[0.95] text-[#1c2024] sm:text-5xl lg:text-6xl">
+                <h2 id="fieldwork-heading" data-split className="h-section !text-[clamp(2.6rem,5vw,4.8rem)]">
                   A paver job is won or lost under the surface.
                 </h2>
               </div>
@@ -253,85 +177,26 @@ export const AboutUsPage: React.FC = () => {
               </p>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:items-center lg:gap-12">
-              <div className="min-w-0">
-                <div className="relative overflow-hidden rounded-xl bg-[#dedbd4] shadow-[0_30px_60px_-35px_rgba(15,17,21,0.5)]">
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.figure
-                      key={activeScene}
-                      initial={reduceMotion ? false : { opacity: 0, scale: 1.015 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={reduceMotion ? undefined : { opacity: 0, scale: 0.99 }}
-                      transition={{ duration: reduceMotion ? 0 : 0.38, ease: 'easeOut' }}
-                    >
-                      <Img
-                        src={fieldScenes[activeScene].image}
-                        alt={fieldScenes[activeScene].alt}
-                        sizes="(min-width: 1024px) 60vw, 100vw"
-                        className="aspect-[4/3] w-full object-cover sm:aspect-[16/10]"
-                      />
-                    </motion.figure>
-                  </AnimatePresence>
-                </div>
-                <div className="mt-4 lg:hidden" aria-live="polite" aria-atomic="true">
-                  <p className="font-display text-2xl font-bold uppercase leading-tight text-[#1c2024]">{fieldScenes[activeScene].label}</p>
-                  <p className="mt-1 text-base leading-relaxed text-slate-600">{fieldScenes[activeScene].detail}</p>
-                </div>
-              </div>
-
-              <div className="min-w-0">
-                <div
-                  className="grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3"
-                  onMouseEnter={() => setIsScenePaused(true)}
-                  onMouseLeave={() => setIsScenePaused(false)}
-                  onFocusCapture={() => setIsScenePaused(true)}
-                  onBlurCapture={(event) => {
-                    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setIsScenePaused(false);
-                  }}
-                >
-                  {fieldScenes.map((scene, index) => {
-                    const isActive = index === activeScene;
-                    return (
-                      <button
-                        key={scene.label}
-                        type="button"
-                        onClick={() => setActiveScene(index)}
-                        aria-pressed={isActive}
-                        className={`relative min-h-[76px] overflow-hidden rounded-xl border px-3 py-3 text-left transition-colors sm:px-4 lg:px-6 lg:py-5 ${
-                          isActive
-                            ? 'border-[#1c2024] bg-[#1c2024] text-white'
-                            : 'border-black/10 bg-white text-[#1c2024] hover:border-[#1c2024]/40'
-                        }`}
-                      >
-                        <span className={`block font-display text-sm font-bold sm:text-base ${isActive ? 'text-brand-gold' : 'text-[#a8661f]'}`}>0{index + 1}</span>
-                        <span className="block font-display text-base font-bold uppercase leading-tight sm:text-lg lg:text-2xl">{scene.label}</span>
-                        <span className={`mt-1 hidden text-sm leading-relaxed lg:block ${isActive ? 'text-white/75' : 'text-slate-600'}`}>{scene.detail}</span>
-                        {isActive && !reduceMotion && (
-                          <motion.span
-                            key={`progress-${activeScene}`}
-                            initial={{ scaleX: 0 }}
-                            animate={{ scaleX: 1 }}
-                            transition={{ duration: 5.5, ease: 'linear' }}
-                            className="absolute inset-x-0 bottom-0 h-1 origin-left bg-brand-gold"
-                            aria-hidden="true"
-                          />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-                <p className="mt-4 hidden text-sm text-slate-500 lg:block">Field photos are illustrative. Select a stage to see what happens as a project takes shape.</p>
-              </div>
-            </div>
+            <ol data-reveal-stagger className="grid gap-[5px] md:grid-cols-[5fr_4fr_3fr]">
+              {fieldScenes.map((scene, i) => (
+                <li key={scene.label} className="flex flex-col bg-[#d9cfbe]">
+                  <Img src={scene.image} alt={scene.alt} sizes="(min-width: 768px) 42vw, 100vw" className="aspect-[4/3] w-full object-cover md:aspect-auto md:h-[380px]" />
+                  <div className="p-5 md:p-7">
+                    <h3 className="font-display text-[1.9rem] font-bold uppercase leading-[0.95]">{i + 1}. {scene.label}</h3>
+                    <p className="mt-2 leading-relaxed text-soot/80">{scene.detail}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-slate-500">Field photos are illustrative.</p>
           </div>
         </section>
 
         {/* Free estimate */}
-        <section className="px-5 py-16 sm:px-8 md:py-24">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+        <section className="bg-[#f8f4ec] px-5 py-20 sm:px-8 md:py-28">
+          <div className="mx-auto grid max-w-[1496px] gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
             <div className="min-w-0 lg:sticky lg:top-32 lg:self-start">
-              <p data-reveal className="eyebrow mb-4 text-[#a8661f]">Your free estimate</p>
-              <h2 data-split className="font-display text-4xl font-bold uppercase leading-[0.95] text-[#1c2024] sm:text-5xl lg:text-6xl">
+              <h2 data-split className="h-section !text-[clamp(2.6rem,5vw,4.8rem)]">
                 What you get before you sign anything.
               </h2>
               <p data-reveal className="mt-6 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
@@ -346,22 +211,22 @@ export const AboutUsPage: React.FC = () => {
                 </Link>
                 <a
                   href={BUSINESS.phoneHref}
-                  className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-[#1c2024] px-7 py-4 font-display text-lg font-bold uppercase tracking-wide text-[#1c2024] transition-colors hover:bg-[#1c2024] hover:text-white"
+                  className="inline-flex items-center justify-center gap-2 rounded-md border-2 border-[#1b1c1d] px-7 py-4 font-display text-lg font-bold uppercase tracking-wide text-[#1b1c1d] transition-colors hover:bg-[#1b1c1d] hover:text-white"
                 >
-                  <Phone size={18} aria-hidden="true" /> {BUSINESS.phoneDisplay}
+                  {BUSINESS.phoneDisplay}
                 </a>
               </div>
             </div>
 
-            <ol data-reveal-stagger className="grid min-w-0 gap-4">
-              <li className="rounded-xl border border-black/5 bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] md:p-7">
-                <span className="font-display text-lg font-bold text-[#a8661f]">01</span>
-                <h3 className="mt-1 font-display text-2xl font-bold uppercase text-[#1c2024] sm:text-3xl">We walk the site with you</h3>
+            <ol className="border-t-2 border-soot">
+              <li className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-joint py-6 md:grid-cols-[5rem_1fr] md:py-8">
+                <span aria-hidden="true" className="row-span-2 font-display text-5xl font-bold leading-[0.85] text-clay md:text-6xl">1</span>
+                <h3 className="font-display text-[1.8rem] font-bold uppercase leading-[0.95]">We walk the site with you</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">Grade, drainage, access and nearby structures. We measure and talk through how you plan to use the space.</p>
               </li>
-              <li className="rounded-xl border border-black/5 bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] md:p-7">
-                <span className="font-display text-lg font-bold text-[#a8661f]">02</span>
-                <h3 className="mt-1 font-display text-2xl font-bold uppercase text-[#1c2024] sm:text-3xl">Materials and layout</h3>
+              <li className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-joint py-6 md:grid-cols-[5rem_1fr] md:py-8">
+                <span aria-hidden="true" className="row-span-2 font-display text-5xl font-bold leading-[0.85] text-clay md:text-6xl">2</span>
+                <h3 className="font-display text-[1.8rem] font-bold uppercase leading-[0.95]">Materials and layout</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">
                   Compare colors, patterns, edging and upkeep for{' '}
                   <Link className={linkClass} to="/service/driveway-pavers">driveways</Link>,{' '}
@@ -369,14 +234,14 @@ export const AboutUsPage: React.FC = () => {
                   <Link className={linkClass} to="/service/retaining-wall-installation">retaining walls</Link>.
                 </p>
               </li>
-              <li className="rounded-xl border border-black/5 bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] md:p-7">
-                <span className="font-display text-lg font-bold text-[#a8661f]">03</span>
-                <h3 className="mt-1 font-display text-2xl font-bold uppercase text-[#1c2024] sm:text-3xl">A written quote</h3>
+              <li className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-joint py-6 md:grid-cols-[5rem_1fr] md:py-8">
+                <span aria-hidden="true" className="row-span-2 font-display text-5xl font-bold leading-[0.85] text-clay md:text-6xl">3</span>
+                <h3 className="font-display text-[1.8rem] font-bold uppercase leading-[0.95]">A written quote</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">Scope, materials and price in writing. Take the time you need to review it. No obligation and no pressure.</p>
               </li>
-              <li className="rounded-xl border border-black/5 bg-white p-6 shadow-[0_20px_40px_-30px_rgba(15,17,21,0.35)] md:p-7">
-                <span className="font-display text-lg font-bold text-[#a8661f]">04</span>
-                <h3 className="mt-1 font-display text-2xl font-bold uppercase text-[#1c2024] sm:text-3xl">Our crew builds it</h3>
+              <li className="grid grid-cols-[3rem_1fr] gap-x-4 border-b border-joint py-6 md:grid-cols-[5rem_1fr] md:py-8">
+                <span aria-hidden="true" className="row-span-2 font-display text-5xl font-bold leading-[0.85] text-clay md:text-6xl">4</span>
+                <h3 className="font-display text-[1.8rem] font-bold uppercase leading-[0.95]">Our crew builds it</h3>
                 <p className="mt-2 leading-relaxed text-slate-600">If you go ahead, the work is done by AGS installers, not a subcontractor you never met.</p>
               </li>
             </ol>
@@ -384,52 +249,45 @@ export const AboutUsPage: React.FC = () => {
         </section>
 
         {/* What we build + where */}
-        <section className="bg-[#1c2024] px-5 py-16 text-white sm:px-8 md:py-24">
-          <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-2 lg:gap-16">
+        <section className="bg-[#1b1c1d] px-5 py-20 text-white sm:px-8 md:py-28">
+          <div className="mx-auto grid max-w-[1496px] gap-12 lg:grid-cols-2 lg:gap-16">
             <div className="min-w-0">
-              <p data-reveal className="eyebrow mb-4 flex items-center gap-2 text-brand-gold">
-                <Layers size={15} aria-hidden="true" /> What we build
-              </p>
-              <h2 data-split className="font-display text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">
+              <h2 data-split className="h-section !text-[clamp(2.4rem,4vw,3.8rem)]">
                 Hardscape services for Metro Atlanta homes
               </h2>
-              <ul data-reveal-stagger className="mt-8 grid gap-2 sm:grid-cols-2">
+              <ul data-reveal-stagger className="mt-8 grid gap-x-8 sm:grid-cols-2">
                 {SERVICE_LINKS.map((s) => (
                   <li key={s.to}>
                     <Link
                       to={s.to}
-                      className="group flex min-h-[52px] items-center justify-between gap-3 rounded-lg border border-white/10 bg-white/[0.04] px-4 py-3 font-semibold transition-colors hover:border-brand-gold hover:text-brand-gold"
+                      className="flex min-h-[52px] items-center border-b border-white/20 font-semibold transition-colors hover:text-brand-gold"
                     >
                       {s.label}
-                      <ArrowRight size={16} className="shrink-0 text-brand-gold transition-transform group-hover:translate-x-1" aria-hidden="true" />
                     </Link>
                   </li>
                 ))}
               </ul>
-              <Link to="/services" className="mt-6 inline-flex min-h-[44px] items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-brand-gold hover:text-white">
-                All services <ArrowRight size={18} aria-hidden="true" />
+              <Link to="/services" className="link-line mt-7 inline-block text-white">
+                All services
               </Link>
             </div>
 
             <div className="min-w-0">
-              <p data-reveal className="eyebrow mb-4 flex items-center gap-2 text-brand-gold">
-                <MapPin size={15} aria-hidden="true" /> Where we work
-              </p>
-              <h2 data-split className="font-display text-4xl font-bold uppercase leading-[0.95] sm:text-5xl">
+              <h2 data-split className="h-section !text-[clamp(2.4rem,4vw,3.8rem)]">
                 {cities.length} cities around our {city} base
               </h2>
               <p data-reveal className="mt-5 max-w-lg text-base leading-relaxed text-white/70 sm:text-lg">
                 If your home is in one of these cities, we can come out for a free on-site estimate.
               </p>
-              <ul data-reveal-stagger className="mt-6 flex flex-wrap gap-2">
+              <ul data-reveal-stagger className="mt-6 flex flex-wrap gap-x-6 gap-y-1">
                 {cities.map((c) => (
-                  <li key={c.id} className="rounded-md border border-white/15 px-3 py-2 text-sm font-semibold text-white/85">
+                  <li key={c.id} className="font-display text-2xl font-bold uppercase">
                     {c.name}
                   </li>
                 ))}
               </ul>
-              <Link to="/service-areas" className="mt-6 inline-flex min-h-[44px] items-center gap-2 font-display text-lg font-bold uppercase tracking-wide text-brand-gold hover:text-white">
-                See service areas <ArrowRight size={18} aria-hidden="true" />
+              <Link to="/service-areas" className="link-line mt-7 inline-block text-white">
+                See service areas
               </Link>
             </div>
           </div>

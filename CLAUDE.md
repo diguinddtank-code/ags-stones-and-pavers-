@@ -6,8 +6,24 @@ Run `git remote -v` before any commit/push and confirm it matches. Commit/push o
 ## Stack
 
 - Vite + React 19 + TypeScript + Tailwind, `react-router-dom` v7, `framer-motion`, `lucide-react`.
-- Colors: `brand-dark` #0f1115, `brand-gold` #d4af37. Fonts: Playfair Display (serif), Plus Jakarta Sans (sans).
-- Forms post to Web3Forms — do not change them.
+- Colors: `soot` #1b1c1d, `paper` #f1ece2, `joint` #cfc6b6, `clay` #9c4a2c, `brand-gold` #e2a33a, stone blocks #d9cfbe / #cbbfab. Fonts: Barlow Condensed (display), Barlow (text).
+- Forms post to Web3Forms — do not change them. The Web3Forms plan is free (no attachments): for a 3D Yard Studio design, `/quote` stores a picture (`lib/designSheet.ts` → `api/design-image.ts`, Vercel Blob, public store) and adds its link to the message. Without a store the request goes out without that line.
+
+## Design language: laid stone by stone
+
+- The page reads like a wall being built: square corners (Tailwind `rounded-*` resolves to 0, only `rounded-full` is round), 4-5px joints,
+  running-bond block layouts, no shadows, no icon cards, no pill labels. Lists are courses: `border-t-2 border-soot` + `border-b border-joint`.
+- Shared classes live in `index.css` (`.h-section`, `.btn`, `.btn-gold`, `.btn-line`, `.link-line`, `.course`, `.hero-in`); inner pages open with `components/PageHero.tsx`.
+- Motion sets things down from above with a fast landing (`lib/useReveal.ts`, `components/motion/RouteMotion.tsx`). Everything must read without motion (`prefers-reduced-motion`).
+- `components/WallBuild.tsx` plays a rendered wall video once in view (home + retaining wall pages); it never pins the scroll. The video loads only near the section. It is an illustration and is captioned as one.
+- 3D renders and studio images are concepts: always label them, never present them as AGS jobs.
+
+## 3D Yard Studio (`/design-your-yard`)
+
+- `lib/yardDesign.ts` = options, finishes, share code, quantities. `components/yard/layout.ts` = plans and cameras; `stone.ts` lays every stone; `Zones.tsx` draws the areas.
+- three.js and the scene load only on this page. The design reaches `/quote` through `sessionStorage` and is written into the project details field.
+- Assets: `node scripts/prepare-stone-assets.mjs` (surfaces), `scripts/blender/*.py` + `scripts/pack-house.mjs` (models), `scripts/blender/wall_section.py` + `scripts/make-wall-video.mjs` (wall video), `scripts/blender/course.py` (block strip). Blender runs through the `bpy` Python package.
+- Sources and licences: `docs/assets.md`.
 
 ## SEO architecture (prerendered SPA)
 

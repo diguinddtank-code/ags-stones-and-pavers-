@@ -34,7 +34,7 @@ export const RouteMotion: React.FC = () => {
       const ctx = gsap.context(() => {
         const claimed = new Set<Element>();
 
-        // 1. Card grids and lists: children rise in a wave as they enter.
+        // 1. Card grids and lists: children are laid one after another.
         main.querySelectorAll<HTMLElement>('[class*="grid-cols"], ul, ol').forEach((group) => {
           const kids = Array.from(group.children).filter(
             (c) => c instanceof HTMLElement && c.offsetHeight > 40
@@ -42,28 +42,28 @@ export const RouteMotion: React.FC = () => {
           if (kids.length < 3 || kids.length > 40 || !usable(group)) return;
           if (kids.some((k) => claimed.has(k) || [...claimed].some((c) => c.contains(k)))) return;
           kids.forEach((k) => claimed.add(k));
-          gsap.set(kids, { autoAlpha: 0, y: 48 });
+          gsap.set(kids, { autoAlpha: 0, y: -30 });
           ScrollTrigger.batch(kids, {
             start: 'top 92%',
             once: true,
             onEnter: (batch) =>
-              gsap.to(batch, { autoAlpha: 1, y: 0, duration: 1, ease: 'expo.out', stagger: 0.08, overwrite: true }),
+              gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.42, ease: 'power2.in', stagger: 0.06, overwrite: true }),
           });
         });
         const inClaimed = (el: Element) => [...claimed].some((c) => c.contains(el));
 
-        // 2. Section headings: words rise out of a mask.
+        // 2. Section headings: lines are set down from above, bottom line first.
         main.querySelectorAll<HTMLElement>('h2').forEach((h) => {
           if (!usable(h) || inClaimed(h)) return;
           SplitText.create(h, {
-            type: 'words',
-            mask: 'words',
+            type: 'lines',
+            mask: 'lines',
             onSplit: (self) =>
-              gsap.from(self.words, {
-                yPercent: 110,
-                duration: 1.05,
-                ease: 'expo.out',
-                stagger: 0.05,
+              gsap.from(self.lines, {
+                yPercent: -112,
+                duration: 0.5,
+                ease: 'power2.in',
+                stagger: { each: 0.11, from: 'end' },
                 scrollTrigger: { trigger: h, start: 'top 88%', once: true },
               }),
           });
@@ -73,10 +73,10 @@ export const RouteMotion: React.FC = () => {
           );
           if (companions.length) {
             gsap.from(companions, {
-              y: 24,
+              y: -12,
               autoAlpha: 0,
-              duration: 1,
-              ease: 'expo.out',
+              duration: 0.5,
+              ease: 'power1.inOut',
               delay: 0.15,
               scrollTrigger: { trigger: h, start: 'top 88%', once: true },
             });

@@ -92,36 +92,30 @@ export const Contact: React.FC = () => {
   };
 
   return (
-    <section ref={sectionRef} id="contact" className="py-24 relative overflow-hidden">
-      {/* Background Texture */}
-      <div className="absolute inset-0 bg-[#f5f2ec]" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section ref={sectionRef} id="contact" className="relative bg-paper py-20 text-soot md:py-28">
+      <div className="relative mx-auto max-w-[1560px] px-5 sm:px-8">
         
-        <div className="mb-12 text-center md:text-left fade-in-section">
-            <span className="eyebrow text-[#a8661f]">Free on-site estimate</span>
-            <h2 className="font-display text-5xl font-bold uppercase leading-[0.95] text-brand-dark mt-3 md:text-6xl">Tell us about your project</h2>
+        <div className="mb-10 md:mb-14 fade-in-section">
+            <h2 className="h-section">Tell us about your project</h2>
             <p className="mt-4 max-w-2xl text-lg text-slate-600">Send the details below or call <a href={BUSINESS.phoneHref} className="font-bold text-brand-dark underline decoration-brand-gold underline-offset-4">{BUSINESS.phoneDisplay}</a>. We will set up a time to look at the property and give you a written quote.</p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-20">
+        <div className="grid lg:grid-cols-[1.15fr_1fr] gap-[5px]">
           
           {/* Enhanced Glass Form */}
           <div className="fade-in-section">
-            <div data-lead-form className="relative overflow-hidden rounded-xl border-t-4 border-brand-gold bg-white p-6 shadow-[0_30px_60px_-30px_rgba(15,17,21,0.35)] sm:p-8 md:p-10">
+            <div data-lead-form className="relative overflow-hidden border-t-[10px] border-soot bg-white p-6 sm:p-8 md:p-10">
                 
                 {status === 'SUCCESS' ? (
                   <div className="absolute inset-0 bg-white z-20 flex flex-col items-center justify-center text-center p-8 animate-[fadeIn_0.5s_ease-out]">
-                    <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mb-4">
-                      <CheckCircle2 className="w-8 h-8 text-green-600" />
-                    </div>
+                    <CheckCircle2 className="mb-4 h-10 w-10 text-clay" aria-hidden="true" />
                     <h3 className="font-serif text-2xl font-bold text-brand-dark mb-2">Request Received!</h3>
                     <p className="text-gray-500">
                       Thank you, {formData.firstName || 'Customer'}. We have received your project details and will contact you shortly.
                     </p>
                     <button 
                       onClick={() => setStatus('IDLE')}
-                      className="mt-6 text-sm font-bold text-brand-gold uppercase tracking-widest hover:text-brand-dark transition-colors"
+                      className="mt-6 link-line"
                     >
                       Send Another Request
                     </button>
@@ -132,7 +126,7 @@ export const Contact: React.FC = () => {
                     <form onSubmit={handleSubmit} className="space-y-6">
                       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
                           <div className="space-y-2">
-                            <label htmlFor="firstName" className="text-xs font-bold text-brand-dark uppercase tracking-widest">First Name</label>
+                            <label htmlFor="firstName" className="text-[15px] font-semibold text-soot">First Name</label>
                             <input 
                               id="firstName" 
                               name="firstName" 
@@ -140,12 +134,12 @@ export const Contact: React.FC = () => {
                               required
                               value={formData.firstName}
                               onChange={handleChange}
-                              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-4 text-[15px] focus:bg-white focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 outline-none transition-all placeholder-slate-400" 
+                              className="w-full border border-joint bg-[#fbf9f4] p-3.5 text-base outline-none transition-colors placeholder-slate-500 focus:border-soot focus:bg-white focus:ring-1 focus:ring-soot" 
                               placeholder="John" 
                             />
                           </div>
                           <div className="space-y-2">
-                            <label htmlFor="lastName" className="text-xs font-bold text-brand-dark uppercase tracking-widest">Last Name</label>
+                            <label htmlFor="lastName" className="text-[15px] font-semibold text-soot">Last Name</label>
                             <input 
                               id="lastName" 
                               name="lastName" 
@@ -153,14 +147,14 @@ export const Contact: React.FC = () => {
                               required
                               value={formData.lastName}
                               onChange={handleChange}
-                              className="w-full bg-slate-50 border border-slate-200 rounded-lg p-4 text-[15px] focus:bg-white focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 outline-none transition-all placeholder-slate-400" 
+                              className="w-full border border-joint bg-[#fbf9f4] p-3.5 text-base outline-none transition-colors placeholder-slate-500 focus:border-soot focus:bg-white focus:ring-1 focus:ring-soot" 
                               placeholder="Doe" 
                             />
                           </div>
                       </div>
                       
                       <div className="space-y-2">
-                          <label htmlFor="email" className="text-xs font-bold text-brand-dark uppercase tracking-widest">Email Address</label>
+                          <label htmlFor="email" className="text-[15px] font-semibold text-soot">Email Address</label>
                           <input 
                             id="email" 
                             name="email" 
@@ -168,13 +162,13 @@ export const Contact: React.FC = () => {
                             required
                             value={formData.email}
                             onChange={handleChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg p-4 text-[15px] focus:bg-white focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 outline-none transition-all placeholder-slate-400" 
+                            className="w-full border border-joint bg-[#fbf9f4] p-3.5 text-base outline-none transition-colors placeholder-slate-500 focus:border-soot focus:bg-white focus:ring-1 focus:ring-soot" 
                             placeholder="john@example.com" 
                           />
                       </div>
 
                       <div className="space-y-2">
-                          <label htmlFor="phone" className="text-xs font-bold text-brand-dark uppercase tracking-widest">Phone Number</label>
+                          <label htmlFor="phone" className="text-[15px] font-semibold text-soot">Phone Number</label>
                           <input 
                             id="phone" 
                             name="phone" 
@@ -182,13 +176,13 @@ export const Contact: React.FC = () => {
                             required
                             value={formData.phone}
                             onChange={handleChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg p-4 text-[15px] focus:bg-white focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 outline-none transition-all placeholder-slate-400" 
+                            className="w-full border border-joint bg-[#fbf9f4] p-3.5 text-base outline-none transition-colors placeholder-slate-500 focus:border-soot focus:bg-white focus:ring-1 focus:ring-soot" 
                             placeholder="(555) 000-0000" 
                           />
                       </div>
 
                       <div className="space-y-2">
-                          <label htmlFor="details" className="text-xs font-bold text-brand-dark uppercase tracking-widest">Project Details</label>
+                          <label htmlFor="details" className="text-[15px] font-semibold text-soot">Project Details</label>
                           <textarea 
                             id="details" 
                             name="details" 
@@ -196,7 +190,7 @@ export const Contact: React.FC = () => {
                             required
                             value={formData.details}
                             onChange={handleChange}
-                            className="w-full bg-slate-50 border border-slate-200 rounded-lg p-4 text-[15px] focus:bg-white focus:border-brand-gold focus:ring-2 focus:ring-brand-gold/30 outline-none transition-all placeholder-slate-400 resize-none" 
+                            className="w-full border border-joint bg-[#fbf9f4] p-3.5 text-base outline-none transition-colors placeholder-slate-500 focus:border-soot focus:bg-white focus:ring-1 focus:ring-soot resize-none" 
                             placeholder="I'm interested in a paver patio with a fire pit..."
                           ></textarea>
                       </div>
@@ -216,7 +210,7 @@ export const Contact: React.FC = () => {
                       <button 
                         type="submit"
                         disabled={status === 'LOADING'}
-                        className="w-full group bg-brand-gold text-brand-dark py-4 rounded-md font-display text-lg font-bold uppercase tracking-wide hover:bg-brand-goldHover transition-all shadow-lg flex items-center justify-center gap-3 mt-4 disabled:opacity-70 disabled:cursor-not-allowed"
+                        className="btn btn-gold group mt-4 w-full disabled:opacity-70 disabled:cursor-not-allowed"
                       >
                           {status === 'LOADING' ? (
                             <>
@@ -237,10 +231,10 @@ export const Contact: React.FC = () => {
           </div>
 
           {/* Enhanced Service Area Layout */}
-          <div className="fade-in-section delay-200 flex flex-col gap-6">
+          <div className="fade-in-section flex flex-col gap-[5px]">
              
              {/* Map Container - Full Width in this column */}
-             <div ref={mapContainerRef} className="relative w-full h-[320px] md:h-[400px] rounded-xl overflow-hidden shadow-xl border border-black/5 group bg-gray-100">
+             <div ref={mapContainerRef} className="relative w-full h-[300px] md:h-[360px] lg:flex-1 overflow-hidden bg-[#d9cfbe]">
                 {loadMap ? (
                   <iframe 
                     title="AGS Stones - Driveway Pavers & Retaining Wall Contractor in Duluth, GA"
@@ -251,38 +245,37 @@ export const Contact: React.FC = () => {
                     allowFullScreen={true} 
                     loading="lazy" 
                     referrerPolicy="no-referrer-when-downgrade"
-                    className="absolute inset-0 w-full h-full grayscale-[20%] group-hover:grayscale-0 transition-all duration-700"
+                    className="absolute inset-0 w-full h-full "
                   ></iframe>
                 ) : (
                   <div className="absolute inset-0 flex items-center justify-center bg-gray-200">
                     <div className="text-gray-400 flex flex-col items-center">
                        <MapPin size={32} className="mb-2 opacity-50"/>
-                       <span className="text-xs uppercase tracking-widest">Loading Map...</span>
+                       <span className="text-sm">Loading Map...</span>
                     </div>
                   </div>
                 )}
              </div>
 
              {/* SEO Location List - Glass */}
-             <div className="rounded-xl bg-brand-dark p-6 text-white shadow-xl md:p-7">
+             <div className="bg-soot p-6 text-white md:p-8">
                  <div className="mb-6 grid gap-3 border-b border-white/10 pb-6 sm:grid-cols-2">
-                   <a href={BUSINESS.phoneHref} className="flex items-center justify-center gap-2 rounded-md bg-brand-gold py-3.5 font-display text-lg font-bold uppercase tracking-wide text-brand-dark transition-colors hover:bg-white"><Phone size={17} /> {BUSINESS.phoneDisplay}</a>
+                   <a href={BUSINESS.phoneHref} className="flex items-center justify-center gap-2 btn btn-gold"><Phone size={17} /> {BUSINESS.phoneDisplay}</a>
                    <span className="flex items-center justify-center gap-2 text-sm text-white/70"><Clock size={15} className="text-brand-gold" /> {BUSINESS.hours.display}</span>
                  </div>
-                 <h4 className="font-display font-bold uppercase text-2xl text-white mb-4 flex items-center gap-2">
-                    <MapPin className="text-brand-gold" size={24} /> Service Areas
-                 </h4>
+                 <h3 className="font-display font-bold uppercase text-2xl text-white mb-4">
+                    Service Areas
+                 </h3>
                  <div className="grid grid-cols-2 md:grid-cols-2 gap-y-3 gap-x-4">
                     {BUSINESS.areaServed.map(({ name: city }, index) => (
                        <div key={index} className="flex items-center gap-2 group cursor-default">
-                          <MapPin size={14} className="text-brand-gold flex-shrink-0" />
                           <span className="text-sm font-semibold text-white/85">
                              {city}, GA
                           </span>
                        </div>
                     ))}
                  </div>
-                 <p className="mt-6 text-xs text-white/50 border-t border-white/10 pt-3">
+                 <p className="mt-6 text-sm text-white/70 border-t border-white/10 pt-3">
                     Based at {BUSINESS.address.street}, {BUSINESS.address.city}, {BUSINESS.address.region}.
                  </p>
              </div>

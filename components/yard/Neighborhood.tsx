@@ -1,8 +1,11 @@
 import React, { useMemo } from 'react';
 import * as THREE from 'three';
-import { flat, rect, type P } from './geo';
-import { GlowDisc, MODELS, Model, NightLight, PBR, useScene } from './materials';
-import { Window } from './House';
+import { type P } from './geo';
+import { groundY, type WallPlan } from './layout';
+import { Ground } from './Ground';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Batch, GlowDisc, MODELS, NightLight, PBR, useEnv, useScene, useSettled, type Spot } from './materials';
+import { CONCRETE, NEIGHBORS, Street as Homes } from './House';
 
 /*
  * Everything that is not configurable: ground, street, sidewalks, fences,
@@ -10,15 +13,6 @@ import { Window } from './House';
  */
 
 const FAR = 260;
-
-export function Ground({ poolHole }: { poolHole: P[] }) {
-  const geo = useMemo(() => flat(rect(-FAR, -FAR, FAR, FAR), [poolHole]), [poolHole]);
-  return (
-    <mesh geometry={geo} rotation-x={-Math.PI / 2} receiveShadow>
-      <PBR tex="leafy_grass" tile={4.5} color="#a4c487" />
-    </mesh>
-  );
-}
 
 function StreetLamp({ x, z, light }: { x: number; z: number; light?: boolean }) {
   return (
@@ -31,7 +25,7 @@ function StreetLamp({ x, z, light }: { x: number; z: number; light?: boolean }) 
         <cylinderGeometry args={[0.28, 0.12, 0.45, 8]} />
         <meshStandardMaterial color="#1e2124" metalness={0.6} roughness={0.5} />
       </mesh>
-      <NightLight position={[0, 4.3, 0]} light={light} intensity={30} distance={16} color="#ffd9a8" />
+      <NightLight position={[0, 4.3, 0]} color="#ffd9a8" />
       <GlowDisc position={[0, 0.06, 0]} radius={4} opacity={0.45} />
     </group>
   );
@@ -43,7 +37,7 @@ function Street() {
       {/* near sidewalk, curb, road, far sidewalk */}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 20.75]} receiveShadow>
         <planeGeometry args={[FAR * 2, 2.5]} />
-        <PBR tex="brushed_concrete_03" repeat={[FAR, 1.2]} />
+        <PBR tex="stone/concrete" repeat={[FAR, 1.2]} color={CONCRETE} />
       </mesh>
       {[22.1, 34.1].map((z) => (
         <mesh key={z} position={[0, 0.06, z]} receiveShadow castShadow>
@@ -53,7 +47,7 @@ function Street() {
       ))}
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, 28.1]} receiveShadow>
         <planeGeometry args={[FAR * 2, 12]} />
-        <PBR tex="asphalt_02" repeat={[FAR / 2, 3]} />
+        <PBR tex="stone/asphalt" repeat={[FAR / 2, 3]} />
       </mesh>
       {Array.from({ length: 24 }, (_, i) => -138 + i * 12).map((x) => (
         <mesh key={x} rotation-x={-Math.PI / 2} position={[x, 0.005, 28.1]}>
@@ -63,7 +57,7 @@ function Street() {
       ))}
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.02, 35.45]} receiveShadow>
         <planeGeometry args={[FAR * 2, 2.5]} />
-        <PBR tex="brushed_concrete_03" repeat={[FAR, 1.2]} />
+        <PBR tex="stone/concrete" repeat={[FAR, 1.2]} color={CONCRETE} />
       </mesh>
       <StreetLamp x={-24} z={22.6} light />
       <StreetLamp x={22} z={22.6} light />
@@ -83,126 +77,134 @@ function Street() {
   );
 }
 
-/** Board-on-board privacy fence along a straight run. */
-function Fence({ from, to, y = 0, h = 1.8 }: { from: P; to: P; y?: number; h?: number }) {
-  const len = Math.hypot(to[0] - from[0], to[1] - from[1]);
-  const angle = Math.atan2(to[1] - from[1], to[0] - from[0]);
-  const posts = Math.max(2, Math.round(len / 2.4) + 1);
+const FENCE = new THREE.Color('#a58a6c').multiplyScalar(1.5); // weathered cedar
+const FENCE_H = 1.8;
+
+/** A 2.4 m panel: separate boards of slightly different tone, a cap rail, and rails behind. */
+function panelGeometry() {
+  const parts: THREE.BufferGeometry[] = [];
+  let seed = 3;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+  const board = (w: number, h: number, d: number, x: number, y: number, z: number, tone: number, flatways = false) => {
+    const g = new THREE.BoxGeometry(w, h, d);
+    const uv = g.attributes.uv, p = g.attributes.position, off = rnd() * 4;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (flatways ? p.getY(i) : p.getX(i)) / 0.9 + off, (flatways ? p.getX(i) : p.getY(i)) / 0.9 + off * 0.7);
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(p.count * 3).fill(tone), 3));
+    g.translate(x, y, z);
+    parts.push(g);
+  };
+  const n = 16, w = 2.4 / n;
+  for (let i = 0; i < n; i++) board(w - 0.007, FENCE_H + 0.42, 0.02, -1.2 + (i + 0.5) * w, FENCE_H / 2 - 0.25, (rnd() - 0.5) * 0.008, 0.78 + rnd() * 0.4);
+  board(2.4, 0.035, 0.14, 0, FENCE_H - 0.02, 0, 0.95, true);
+  board(2.4, 0.09, 0.02, 0, FENCE_H - 0.09, 0.022, 0.9, true);
+  board(2.4, 0.09, 0.02, 0, FENCE_H - 0.09, -0.022, 0.9, true);
+  board(2.4, 0.14, 0.022, 0, 0.12, 0.022, 0.85, true);
+  return mergeGeometries(parts);
+}
+
+/** Privacy fence in level panels that step with the grade. Two draw calls for the whole boundary. */
+function Fence({ runs, wall }: { runs: [P, P][]; wall: WallPlan }) {
+  const panel = useMemo(panelGeometry, []);
+  const { panels, posts } = useMemo(() => {
+    const panels: THREE.Matrix4[] = [], posts: THREE.Matrix4[] = [], o = new THREE.Object3D();
+    runs.forEach(([from, to]) => {
+      const dx = to[0] - from[0], dz = to[1] - from[1], len = Math.hypot(dx, dz), n = Math.round(len / 2.4);
+      o.rotation.y = -Math.atan2(dz, dx);
+      const at = (t: number): P => [from[0] + (dx * t) / n, from[1] + (dz * t) / n];
+      for (let i = 0; i < n; i++) {
+        const y = Math.max(...[0, 0.5, 1].map((t) => groundY(wall, ...at(i + t))));
+        const m = at(i + 0.5), a = at(i);
+        o.scale.set(len / n / 2.4, 1, 1);
+        o.position.set(m[0], y, m[1]);
+        o.updateMatrix();
+        panels.push(o.matrix.clone());
+        o.scale.set(1, 1, 1);
+        o.position.set(a[0], y + FENCE_H / 2, a[1]);
+        o.updateMatrix();
+        posts.push(o.matrix.clone());
+      }
+    });
+    return { panels, posts };
+  }, [runs, wall]);
+  const place = (list: THREE.Matrix4[]) => (m: THREE.InstancedMesh | null) => {
+    if (!m) return;
+    list.forEach((q, i) => m.setMatrixAt(i, q));
+    m.instanceMatrix.needsUpdate = true;
+    m.computeBoundingSphere();
+  };
   return (
-    <group position={[(from[0] + to[0]) / 2, y, (from[1] + to[1]) / 2]} rotation-y={-angle}>
-      <mesh position-y={h / 2} castShadow receiveShadow>
-        <boxGeometry args={[len, h, 0.06]} />
-        <PBR tex="wood_plank_wall" repeat={[len / 1.6, h / 1.6]} color="#c7b39b" />
-      </mesh>
-      {Array.from({ length: posts }, (_, i) => -len / 2 + (i * len) / (posts - 1)).map((x) => (
-        <mesh key={x} position={[x, h / 2 + 0.05, 0.05]} castShadow>
-          <boxGeometry args={[0.12, h + 0.1, 0.12]} />
-          <PBR tex="dark_wooden_planks" repeat={[0.2, 1]} />
-        </mesh>
-      ))}
-    </group>
+    <>
+      <instancedMesh ref={place(panels)} args={[panel, undefined, panels.length]} castShadow receiveShadow>
+        <PBR tex="stone/wood" repeat={[1, 1]} color={FENCE} vertexColors />
+      </instancedMesh>
+      <instancedMesh ref={place(posts)} args={[undefined, undefined, posts.length]} castShadow receiveShadow>
+        <boxGeometry args={[0.12, FENCE_H + 0.22, 0.12]} />
+        <PBR tex="stone/wood" repeat={[0.2, 1]} color={FENCE} />
+      </instancedMesh>
+    </>
   );
 }
 
-function Neighbor({
-  position,
-  rotation = 0,
-  brick = false,
-  color = '#e9e4da',
-  roof = '#9a9ea3',
-  width = 13,
-  depth = 10,
-}: {
-  position: [number, number, number];
-  rotation?: number;
-  brick?: boolean;
-  color?: string;
-  roof?: string;
-  width?: number;
-  depth?: number;
-}) {
-  const roofGeo = useMemo(() => {
-    const s = new THREE.Shape();
-    s.moveTo(-depth / 2 - 0.6, -0.3);
-    s.lineTo(depth / 2 + 0.6, -0.3);
-    s.lineTo(0, 2.9);
-    s.closePath();
-    const g = new THREE.ExtrudeGeometry(s, { depth: width + 1, bevelEnabled: false });
-    g.translate(0, 0, -(width + 1) / 2);
-    return g;
-  }, [width, depth]);
-  const H = 5.6;
-  return (
-    <group position={position} rotation-y={rotation}>
-      <mesh position-y={H / 2} castShadow receiveShadow>
-        <boxGeometry args={[width, H, depth]} />
-        <PBR tex={brick ? 'red_brick_03' : 'white_planks_clean'} repeat={[width / (brick ? 1.2 : 1.4), H / (brick ? 1.2 : 1.4)]} color={brick ? '#ffffff' : color} />
-      </mesh>
-      <group position-y={H} rotation-y={Math.PI / 2}>
-        <mesh geometry={roofGeo} castShadow receiveShadow>
-          <PBR tex="grey_roof_tiles" repeat={[0.42, 0.42]} color={roof} />
-        </mesh>
-      </group>
-      {[-4, 0, 4].map((x) => (
-        <Window key={`u${x}`} position={[x, 4.1, depth / 2 + 0.05]} shutters={!brick} />
-      ))}
-      {[-4, 4].map((x) => (
-        <Window key={`l${x}`} position={[x, 1.6, depth / 2 + 0.05]} shutters={!brick} />
-      ))}
-      <mesh position={[0, 1.2, depth / 2 + 0.04]}>
-        <boxGeometry args={[1.1, 2.3, 0.08]} />
-        <meshStandardMaterial color="#3b2a22" />
-      </mesh>
-      {/* concrete drive to the street */}
-      <mesh rotation-x={-Math.PI / 2} position={[-width / 2 + 3, 0.015, depth / 2 + 7]} receiveShadow>
-        <planeGeometry args={[5, 14]} />
-        <PBR tex="brushed_concrete_03" repeat={[2.5, 7]} />
-      </mesh>
-      {[-5.5, 5.5].map((x) => (
-        <Model key={x} url={MODELS.shrubA} position={[x, 0, depth / 2 + 0.9]} scale={1.4} rotation-y={x} />
-      ))}
-    </group>
-  );
-}
-
-const FAR_TREES: [number, number, number, number][] = [
-  // behind the upper lawn
-  [-26, 1.9, -44, 3.2], [-12, 1.9, -50, 3.6], [2, 1.9, -46, 3.0], [14, 1.9, -52, 3.5], [26, 1.9, -45, 3.1],
-  [-20, 1.9, -58, 3.4], [8, 1.9, -59, 3.3], [22, 1.9, -60, 3.6],
-  // neighbouring lots
-  [-40, 0, -14, 3.2], [-58, 0, 6, 3.4], [-44, 0, 16, 2.8], [40, 0, -16, 3.3], [58, 0, 4, 3.5], [44, 0, 15, 2.9],
-  // across the street
-  [-42, 0, 50, 3.1], [-14, 0, 54, 3.4], [16, 0, 52, 3.0], [44, 0, 55, 3.3],
-  // far horizon fill
-  [-70, 0, -40, 4], [-50, 0, -70, 4.2], [-10, 0, -80, 4.3], [30, 0, -78, 4], [66, 0, -42, 4.1], [80, 0, 30, 3.8], [-82, 0, 28, 3.9],
+// x, z, height scale, kind (o = oak, q = oak b, p = pine)
+type T = [number, number, number, 'o' | 'q' | 'p'];
+const NEAR_TREES: T[] = [
+  [-20.5, 11.5, 1.05, 'o'], [17.5, 13.5, 0.95, 'q'], [23.5, -6, 1.15, 'o'], [-23.5, -9, 1.1, 'q'],
+  [-24, -36, 1.05, 'o'], [-14, -42, 1.1, 'q'], [27, -31, 0.95, 'o'], [-3, -47, 1, 'p'], [9, -50, 1, 'q'], [-27, -45, 1.1, 'p'],
 ];
+const FAR_TREES: T[] = [
+  [-32, -66, 1.2, 'o'], [-22, -70, 1.1, 'p'], [-12, -66, 1.3, 'q'], [-3, -71, 1.2, 'p'], [6, -66, 1.2, 'o'], [16, -70, 1.15, 'p'], [26, -66, 1.25, 'q'], [36, -71, 1.1, 'p'],
+  [-41, -30, 1.2, 'q'], [-47, -48, 1.2, 'p'], [-60, -34, 1.3, 'o'], [41, -30, 1.25, 'o'], [48, -46, 1.1, 'p'], [60, -34, 1.3, 'q'],
+  [-39, -13, 1.1, 'p'], [-62, 12, 1.2, 'o'], [-38, 15, 0.9, 'q'], [38, -14, 1.1, 'p'], [61, 10, 1.2, 'q'], [38, 15.5, 0.9, 'o'],
+  [-46, 62, 1.2, 'o'], [-15, 64, 1.3, 'p'], [-14, 41, 0.8, 'q'], [15, 41, 0.85, 'o'], [15, 64, 1.2, 'q'], [48, 62, 1.2, 'p'],
+  [-80, -60, 1.6, 'q'], [80, -60, 1.6, 'o'], [-92, 0, 1.6, 'p'], [92, -4, 1.6, 'p'], [-55, -84, 1.7, 'o'], [0, -90, 1.7, 'q'], [55, -84, 1.7, 'p'], [30, -92, 1.6, 'o'], [-28, -92, 1.7, 'p'],
+];
+const BACK = -60;
+const FENCES: [P, P][] = [[[-29.6, -4], [-29.6, BACK]], [[29.6, -4], [29.6, BACK]], [[-29.6, BACK], [29.6, BACK]]];
+const TREE = { o: MODELS.oakA, q: MODELS.oakB, p: MODELS.pine };
 
-export function Neighborhood({ poolHole }: { poolHole: P[] }) {
-  const { quality } = useScene();
-  const trees = quality === 'high' ? FAR_TREES : FAR_TREES.filter((_, i) => i % 2 === 0);
+/** Listens to the design; the houses and trees only follow once the visitor lets go. */
+export function Neighborhood() {
+  const { wall, design } = useScene();
+  return (
+    <>
+      <Ground />
+      <Surroundings wall={useSettled(wall)} patio={design.zones.patio.on} />
+    </>
+  );
+}
+
+const Surroundings = React.memo(function Surroundings({ wall, patio }: { wall: WallPlan; patio: boolean }) {
+  const { quality } = useEnv();
+  const far = useMemo(() => (quality === 'high' ? FAR_TREES : FAR_TREES.filter((_, i) => i % 2 === 0)), [quality]);
+  const shrubs: [number, number, string, number][] = useMemo(() => [
+    [-4.4, 6.05, MODELS.boxwood, 1.05], [-3.45, 6.2, MODELS.boxwood, 0.95], [-2.4, 6.05, MODELS.boxwood, 1.05], [-1.35, 6.2, MODELS.boxwood, 0.95], [-0.4, 6.3, MODELS.tallGrass, 0.85],
+    [6.2, 6.1, MODELS.boxwood, 1], [7.15, 6.2, MODELS.boxwood, 1.05], [8.1, 6.0, MODELS.tallGrass, 0.95],
+    [9.3, 3.5, MODELS.shrubB, 1.2], [9.2, 1.8, MODELS.boxwood, 1.2], [-13.4, 3, MODELS.boxwood, 1.1], [-13.4, 1.4, MODELS.boxwood, 1.1], [-13.4, -0.2, MODELS.shrubB, 1.1],
+    ...NEIGHBORS.flatMap(({ at: [x, , z], turn }): [number, number, string, number][] => [-4.6, -2.8, 2.8, 4.6].map((q) => [x + (turn ? -q : q), z + (turn ? -5.6 : 5.6), MODELS.boxwood, 1.3])),
+    ...(patio ? [] : ([[-3.5, -5.8, MODELS.boxwood, 1.1], [6.5, -5.8, MODELS.boxwood, 1.1]] as [number, number, string, number][])),
+  ], [patio]);
+  const groups = useMemo(() => {
+    const by = (list: [string, Spot][]) => Object.entries(list.reduce<Record<string, Spot[]>>((m, [u, s]) => { (m[u] ??= []).push(s); return m; }, {}));
+    return {
+      shrubs: by(shrubs.map(([x, z, u, s]) => [u, { at: [x, 0, z], scale: s, turn: x * 3 }])),
+      near: by(NEAR_TREES.map(([x, z, s, k]) => [TREE[k], { at: [x, groundY(wall, x, z) - 0.05, z], scale: s, turn: x * 1.7 }])),
+      far: by(far.map(([x, z, s, k]) => [TREE[k], { at: [x, groundY(wall, x, z) - 0.1, z], scale: s, turn: x * 0.37 + z }])),
+    };
+  }, [shrubs, far, wall]);
   return (
     <group>
-      <Ground poolHole={poolHole} />
       <Street />
-      {/* side + back fences around our lot */}
-      <Fence from={[-29.6, -4]} to={[-29.6, -23.4]} />
-      <Fence from={[29.6, -4]} to={[29.6, -23.4]} />
-      <Fence from={[-29.6, -61.6]} to={[29.6, -61.6]} y={1.9} />
-      <Fence from={[-29.6, -24.6]} to={[-29.6, -61.6]} y={1.9} />
-      <Fence from={[29.6, -24.6]} to={[29.6, -61.6]} y={1.9} />
-      {/* neighbours */}
-      <Neighbor position={[-48, 0, 0]} brick />
-      <Neighbor position={[47, 0, -1]} color="#d9e1e4" roof="#6f757b" />
-      <Neighbor position={[-30, 0, 49]} rotation={Math.PI} color="#efe7d6" />
-      <Neighbor position={[0, 0, 50]} rotation={Math.PI} brick roof="#80858a" />
-      <Neighbor position={[31, 0, 49]} rotation={Math.PI} color="#e3e8dd" />
-      {/* full-detail trees on our own lot */}
-      {[[-20, 12, 3.0, 0.3], [19, 13, 2.7, 2.1], [22.5, -7, 2.9, 4.2], [-23.5, -9, 2.8, 1.1]].map(([x, z, s, r]) => (
-        <Model key={`h${x}`} url={MODELS.tree} position={[x, 0, z]} scale={s} rotation-y={r} />
+      <Fence wall={wall} runs={FENCES} />
+      <Homes />
+      {NEIGHBORS.map(({ at: [x, , z], turn }) => (
+        <mesh key={x} rotation-x={-Math.PI / 2} position={[x + (turn ? 1 : -1) * 8.6, 0.015, z + (turn ? -1 : 1) * 11.5]} receiveShadow>
+          <planeGeometry args={[5.6, 16]} />
+          <PBR tex="stone/concrete" repeat={[2.5, 7]} color={CONCRETE} />
+        </mesh>
       ))}
-      {trees.map(([x, y, z, s]) => (
-        <Model key={`${x}${z}`} url={MODELS.treeFar} position={[x, y, z]} scale={s} rotation-y={x * 0.37} />
-      ))}
+      {groups.shrubs.map(([u, s]) => <Batch key={u} url={u} spots={s} />)}
+      {groups.near.map(([u, s]) => <Batch key={u} url={u} spots={s} />)}
+      {groups.far.map(([u, s]) => <Batch key={u} url={u} spots={s} shadow={false} far />)}
     </group>
   );
-}
+});

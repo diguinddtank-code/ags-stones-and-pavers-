@@ -1,6 +1,5 @@
 import React, { useRef } from 'react';
 import { useReveal } from '../lib/useReveal';
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Img } from './ui/Img';
 
@@ -27,52 +26,41 @@ const steps = [
   },
 ];
 
+// Each step is a block one course taller than the last.
+const RISE = ['lg:min-h-[300px]', 'lg:min-h-[390px]', 'lg:min-h-[480px]', 'lg:min-h-[570px]'];
+const TONE = ['bg-[#d9cfbe]', 'bg-[#cbbfab]', 'bg-[#b8aa94]', 'bg-brand-gold'];
+
+/** Four stages as a flight of steps up the hill. */
 export const HomeProcess: React.FC = () => {
   const ref = useRef<HTMLElement>(null);
   useReveal(ref);
   return (
-  <section ref={ref} id="process" className="scroll-mt-24 bg-[#f4f3ef] py-20 md:py-32">
-    <div className="mx-auto max-w-7xl px-5 sm:px-8">
-      <div className="grid items-start gap-10 lg:grid-cols-[0.82fr_1.18fr] lg:gap-20">
-        <div className="lg:sticky lg:top-28">
-          <p data-reveal className="mb-3 text-xs font-semibold uppercase tracking-[0.18em] text-[#a8661f]">A straightforward process</p>
-          <h2 data-split className="max-w-xl font-display text-5xl font-bold uppercase leading-[0.95] text-[#1c2024] md:text-6xl">
-            Know the plan before the first paver goes down.
-          </h2>
-          <p data-reveal className="mt-5 max-w-lg leading-relaxed text-slate-600">
-            A driveway or patio is a major part of your home. We start with the property, listen to what you want to change and make the scope easier to understand before you decide.
-          </p>
-          <Link data-reveal to="/quote" className="mt-7 inline-flex items-center gap-2 font-semibold text-[#1c2024] transition-colors hover:text-[#a8661f]">
-            Request an on-site estimate <ArrowRight size={17} aria-hidden="true" />
-          </Link>
-
-          <figure className="mt-9">
-            <div data-clip className="relative overflow-hidden rounded-[24px] bg-[#ddd9d1]">
-              <Img
-                src="/images/fieldwork-excavation-truck.jpg"
-                alt="Illustrative paver jobsite with a service truck, mini excavator and crew preparing a driveway"
-                className="aspect-[4/3] w-full object-cover"
-                loading="lazy"
-                decoding="async"
-              />
-            </div>
-          </figure>
+    <section ref={ref} id="process" className="scroll-mt-24 bg-paper pt-20 text-soot md:pt-28">
+      <div className="mx-auto max-w-[1560px] px-5 sm:px-8">
+        <div className="relative">
+          <div className="lg:absolute lg:left-0 lg:top-0 lg:w-[54%]">
+            <p data-reveal className="eyebrow mb-4 text-clay">A straightforward process</p>
+            <h2 data-split className="h-section !text-[clamp(2.5rem,4.6vw,4.4rem)]">Know the plan before the first paver goes down.</h2>
+            <p data-reveal className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600 lg:hidden xl:block xl:max-w-md">
+              A driveway or patio is a major part of your home. We start with the property, listen to what you want to change and make the scope easier to understand before you decide.
+            </p>
+          </div>
+          <ol data-reveal-stagger className="mt-10 grid gap-[5px] sm:grid-cols-2 lg:mt-0 lg:grid-cols-4 lg:items-end lg:pt-[190px]">
+            {steps.map((step, i) => (
+              <li key={step.number} className={`relative flex flex-col p-6 md:p-7 ${RISE[i]} ${TONE[i]}`}>
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-[10px] bg-black/15" />
+                <span className="font-display text-5xl font-bold leading-none lg:text-6xl">{i + 1}</span>
+                <h3 className="mt-5 font-display text-[1.8rem] font-bold uppercase leading-[0.95]">{step.title}</h3>
+                <p className="mt-3 max-w-[40ch] leading-relaxed text-soot/85">{step.text}</p>
+                {i === steps.length - 1 && <Link to="/quote" className="btn mt-7 self-start bg-soot text-white hover:bg-black lg:mt-auto">Request an on-site estimate</Link>}
+              </li>
+            ))}
+          </ol>
         </div>
-
-        <ol className="relative border-y border-[#1c2024]/20">
-          <span aria-hidden="true" data-draw="y" className="absolute -left-px top-0 hidden h-full w-[2px] origin-top bg-brand-gold sm:block" />
-          {steps.map((step) => (
-            <li data-reveal key={step.number} className="group grid grid-cols-[3.25rem_1fr] gap-3 border-b border-[#1c2024]/15 py-6 last:border-b-0 sm:grid-cols-[6.5rem_1fr] sm:gap-5 sm:py-7">
-              <span aria-hidden="true" className="pt-0.5 font-serif text-3xl text-[#a8661f] transition-transform duration-500 group-hover:-translate-y-1 sm:pl-5 sm:text-5xl">{step.number}</span>
-              <div>
-                <h3 className="font-display text-2xl font-bold uppercase leading-tight text-[#1c2024] sm:text-3xl">{step.title}</h3>
-                <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">{step.text}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </div>
-    </div>
-  </section>
-);
+      <figure className="relative h-[46vw] max-h-[560px] min-h-[260px] overflow-hidden">
+        <Img src="/images/fieldwork-excavation-truck.jpg" alt="Illustrative paver jobsite with a service truck, mini excavator and crew preparing a driveway" sizes="100vw" className="h-full w-full object-cover" />
+      </figure>
+    </section>
+  );
 };

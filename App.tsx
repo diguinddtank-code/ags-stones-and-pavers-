@@ -98,18 +98,16 @@ const LazyBlock: React.FC<{ children: React.ReactNode, minHeight?: string }> = (
 };
 
 const Home: React.FC = () => {
-  const [isServiceModalOpen, setIsServiceModalOpen] = useState(false);
-
   // tel: click conversions are tracked once, app-wide, by the listener in <App />.
 
   return (
-    <div className="font-sans antialiased text-brand-dark bg-slate-50 pb-24 md:pb-0">
+    <div className="font-sans antialiased text-brand-dark bg-paper pb-0">
       <SEO
         title="Paver Contractor Atlanta | Driveways & Patios | AGS Stones"
         description="Licensed paver contractor in Duluth, GA, serving Metro Atlanta. Paver driveways, patios, retaining walls and pool decks by our own crews. Free estimates."
         canonicalPath="/"
       />
-      <Header isHidden={isServiceModalOpen} />
+      <Header />
       
       <main>
         {/* CRITICAL: Hero Loads Instantly */}
@@ -117,7 +115,7 @@ const Home: React.FC = () => {
         
         {/* PRIORITY 1: Immediate Below Fold */}
         <ErrorBoundary>
-          <Suspense fallback={<div className="h-[100vh] bg-[#0f1115] w-full" />}>
+          <Suspense fallback={<div className="h-20 bg-soot w-full" />}>
              <ServiceRibbon />
           </Suspense>
         </ErrorBoundary>
@@ -126,7 +124,8 @@ const Home: React.FC = () => {
         <LazyBlock minHeight="1000px">
            <ErrorBoundary>
               <Suspense fallback={<div className="h-96 w-full bg-slate-50" />}>
-                 <Services onModalChange={setIsServiceModalOpen} />
+                 <Services />
+                 <BeforeAfter />
                  <WhyAgs />
                  <HomeProcess />
               </Suspense>
@@ -138,9 +137,8 @@ const Home: React.FC = () => {
            <ErrorBoundary>
               <Suspense fallback={<div className="h-96 w-full bg-white" />}>
                  <ProjectGallery />
-                 <BeforeAfter />
-                 <ServiceAreasStrip />
                  <YardStudioTeaser />
+                 <ServiceAreasStrip />
                  <CtaBand />
               </Suspense>
            </ErrorBoundary>
