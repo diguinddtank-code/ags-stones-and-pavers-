@@ -9,6 +9,7 @@ import { Contact } from '../components/Contact';
 import { CtaBand } from '../components/CtaBand';
 import { localPageUrl } from '../lib/localPages';
 import { cities } from '../lib/cities';
+import { distanceText } from '../lib/localFacts';
 import { BUSINESS } from '../lib/business';
 import { useReveal } from '../lib/useReveal';
 
@@ -107,7 +108,8 @@ export const LocationsPage: React.FC = () => {
                 <li key={c.id} id={c.id} className="grid scroll-mt-20 gap-x-12 gap-y-4 border-b border-joint py-7 md:py-9 lg:grid-cols-[1fr_1.1fr_1fr]">
                   <div>
                     <h3 className="font-display text-[2.8rem] font-bold uppercase leading-[0.86] md:text-6xl">{c.name}, GA</h3>
-                    <p className="mt-2 text-slate-500">{c.county}{c.id === 'duluth' ? ', home base' : ''}</p>
+                    <p className="mt-2 text-slate-500">{c.county}, {c.id === 'duluth' ? 'home base' : `${distanceText(c)} from our office`}</p>
+                    <p className="mt-1 text-slate-500">ZIP {c.zips.join(', ')}</p>
                   </div>
                   <p className="max-w-[52ch] text-[17px] leading-relaxed text-slate-600">{CITY_COPY[c.id] ?? `Paver driveways, patios and retaining walls for ${c.name} homes.`}</p>
                   <ul className="grid grid-cols-2 gap-x-6">

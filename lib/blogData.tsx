@@ -1158,7 +1158,7 @@ const earlierPosts: BlogPost[] = [
     badge: 'Permits & HOA Guide',
     category: 'Planning',
     datePublished: '2026-10-24',
-    dateModified: '2026-12-23',
+    dateModified: '2026-12-29',
     readTime: '9 min read',
     image: '/images/hardscape-permit-guide-atlanta.jpg',
     alt: 'Instructional architectural diagram showing property lines, setback rules, retaining wall height limits under 4 feet, and city permit checklist for Metro Atlanta',
@@ -1205,6 +1205,7 @@ const earlierPosts: BlogPost[] = [
       { name: 'City of Johns Creek: Do I Need a Permit?', url: 'https://johnscreekga.gov/departments/community-development/building-permitting/do-i-need-a-permit' },
       { name: 'Fulton County: Retaining Walls', url: 'https://www.fultoncountyga.gov/Inside-Fulton-County/Fulton-County-Departments/Public-Works/Planning-Zoning-and-Permitting/Permits-and-Plan-Review/Permits-Forms-and-Process/Retaining-Walls' },
       { name: 'Forsyth County: Permitting', url: 'https://www.forsythco.com/DepartmentsOffices/BuildingLicensing/Permitting' },
+      { name: 'Gwinnett County: Retaining Walls, Construction Code Compliance Guidelines (version 8/2017)', url: 'https://www.gwinnettcounty.gov/static/departments/planning/pdf/BPR-11_retaining_wall_guidelines.pdf' },
     ],
     content: (
       <>
@@ -1228,7 +1229,7 @@ const earlierPosts: BlogPost[] = [
         </P>
         <P>
           The height that triggers a permit is set locally. Most places measure from the bottom of the footing to the top of
-          the wall, so the buried part counts. These are the rules we found on official city and county pages in December 2026:
+          the wall, so the buried part counts. Gwinnett County is different: it measures from the top of the footing. These are the rules we found on official city and county pages in December 2026:
         </P>
         <Table
           head={['City or county', 'When a wall needs a permit', 'When it needs an engineer']}
@@ -1237,6 +1238,7 @@ const earlierPosts: BlogPost[] = [
             ['Johns Creek', '48 inches or higher', 'Ask the city'],
             ['Roswell', 'Ask the city', 'Over 4 ft, footing to top'],
             ['Fulton County (unincorporated)', '4 to 6 ft: owner certification accepted', 'Over 6 ft'],
+            ['Gwinnett County (unincorporated)', 'Over 4 ft from the top of the footing; lower if the backfill rises more than 1 ft in 3 or the wall carries a surcharge', 'Over 6 ft'],
             ['Forsyth County', 'Over 6 ft', 'Over 6 ft'],
             ['DeKalb County', '4 ft or more, or any height with a surcharge', 'Ask the county'],
             ['Acworth', 'Over 4 ft at any point', 'Ask the city'],
@@ -1244,7 +1246,7 @@ const earlierPosts: BlogPost[] = [
         />
         <P>
           A surcharge is extra weight above the wall, such as a driveway, a pool, a building or a steep slope. We did not find
-          a published height for Alpharetta, Milton, Duluth, Marietta or Smyrna, so call the building department before you
+          a published height for Alpharetta, Milton, Duluth, Suwanee, Marietta or Smyrna, so call the building department before you
           plan around a number. Rules also change; treat this table as a starting point.
         </P>
         <Callout title="Contractor Pro-Tip for Sloped Lots">
@@ -1257,7 +1259,7 @@ const earlierPosts: BlogPost[] = [
         <P>
           A common question we hear in communities like <L to="/pavers-alpharetta-ga">Alpharetta</L> and{' '}
           <L to="/hardscape-roswell-ga">Roswell</L> is whether laying pavers in the backyard requires a building permit.
-          In 95% of cases, an uncovered, on-grade paver patio installed over a compacted aggregate base does not require a
+          Usually, an uncovered, on-grade paver patio installed over a compacted aggregate base does not require a
           building permit because it has no footings, roof trusses, or load-bearing framing.
         </P>
         <P>

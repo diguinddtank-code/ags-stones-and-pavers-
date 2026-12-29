@@ -2,6 +2,8 @@ import { BUSINESS, SITE_URL, businessSchema } from './business';
 import { serviceDataDb, CORE_SERVICE_IDS } from './serviceData';
 import { buildFaqs, pageMeta } from './serviceFaqs';
 import { cities, wallPermitAnswer } from './cities';
+import { SITE_FACTS_NOTE, directAnswer, distanceText, priceTable } from './localFacts';
+import { getServiceCopy } from './serviceCopy';
 import { localPrefixes, localPageUrl } from './localPages';
 import { blogPosts } from './blogData';
 import { STUDIO, studioFaqs } from './studioInfo';
@@ -18,6 +20,7 @@ const latest = () => blogPosts.map((p) => p.dateModified).sort().at(-1)!;
 
 const identity = () => `- Legal name: ${BUSINESS.legalName}
 - Also known as: ${BUSINESS.alternateNames.join(', ')}
+- Which AGS this is: ${BUSINESS.disambiguation}
 - Business type: hardscape and paver contractor for homeowners
 - Address: ${ADDRESS}
 - Phone: ${BUSINESS.phoneDisplay}
@@ -78,12 +81,22 @@ ${identity()}
 ## Services
 
 ${CORE_SERVICE_IDS.map((id) => {
-  const s = serviceDataDb[id];
-  return `### ${s.name}
+  const { kind } = pageMeta[id];
+  const table = priceTable(kind);
+  // Same copy the page shows, never the older text kept in serviceData.
+  return `### ${serviceDataDb[id].name}
 ${url(`/service/${id}`)}
 
-${s.overviewParagraphs.map(plain).join('\n\n')}
+${directAnswer(kind)}
 
+${getServiceCopy(kind).overviewParagraphs.map(plain).join('\n\n')}
+${table ? `
+| ${table.head.join(' | ')} |
+|${table.head.map(() => ' --- |').join('')}
+${table.rows.map((r) => `| ${r.join(' | ')} |`).join('\n')}
+
+${table.note}
+` : ''}
 ${buildFaqs(pageMeta[id].kind).map((f) => `Q: ${f.q}\nA: ${f.a}`).join('\n\n')}`;
 }).join('\n\n')}
 
@@ -94,9 +107,15 @@ ${STUDIO.description}
 
 ${studioFaqs.map((f) => `Q: ${f.q}\nA: ${f.a}`).join('\n\n')}
 
+## Cities served
+
+${cities.map((c) => `- ${c.name}, GA (${c.county}): ${c.id === 'duluth' ? 'office location' : `${distanceText(c)} from the Duluth office`}. ZIP codes ${c.zips.join(', ')}. ${c.steep}% of the land within 3 miles slopes 10% or more; median home built ${c.yearBuilt}.`).join('\n')}
+
+${SITE_FACTS_NOTE}
+
 ## Retaining wall permits by city
 
-${cities.map((c) => `- ${c.name}: ${wallPermitAnswer(c)}`).join('\n')}
+${cities.map((c) => `- ${c.name}: ${wallPermitAnswer(c)}${c.permitUrl ? ` Source: ${c.permitUrl}` : ''}`).join('\n')}
 
 ## Guides
 

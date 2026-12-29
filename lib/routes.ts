@@ -13,7 +13,7 @@ export interface SiteRoute {
   image?: string;
 }
 
-const LAST_UPDATED = '2026-12-28';
+const LAST_UPDATED = '2026-12-29';
 
 export const getSiteRoutes = (): SiteRoute[] => {
   const staticRoutes: SiteRoute[] = [

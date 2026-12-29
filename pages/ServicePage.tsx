@@ -11,10 +11,12 @@ import { findLocalPage, localPrefixes, localPageUrl } from '../lib/localPages';
 import { cities, cityById, City } from '../lib/cities';
 import { buildFaqs, kindHub, pageMeta, ServiceKind } from '../lib/serviceFaqs';
 import { blogPosts } from '../lib/blogData';
-import { BUSINESS_ID, Crumb, absoluteUrl, faqSchema, toMetaDescription } from '../lib/business';
+import { BUSINESS_ID, Crumb, absoluteUrl, faqSchema } from '../lib/business';
 import { serviceHeroImages } from '../lib/serviceHeroImages';
 import { getServiceCopy } from '../lib/serviceCopy';
 import { ServicePlanningGuide } from '../components/ServicePlanningGuide';
+import { LocalFacts } from '../components/LocalFacts';
+import { metaDescriptionFor, priceOffers } from '../lib/localFacts';
 import { ServiceFieldworkSection } from '../components/ServiceFieldworkSection';
 
 const coreTitles: Record<string, string> = {
@@ -59,7 +61,7 @@ const adLandingOverrides: Record<string, { heroTitle: string; title?: string; de
 const guidesByKind: Record<ServiceKind, string[]> = {
   driveway: ['paver-driveway-cost-atlanta', 'pavers-vs-concrete-driveway-georgia', 'how-to-choose-paver-contractor-atlanta', 'sinking-pavers-repair-atlanta'],
   patio: ['paver-patio-and-driveway-cost-atlanta', 'stamped-concrete-vs-pavers-atlanta', 'raised-paver-patio-vs-wood-composite-deck-atlanta', 'how-to-choose-paver-contractor-atlanta'],
-  wall: ['retaining-wall-cost-atlanta', 'why-retaining-walls-fail-georgia', 'permits-hoa-rules-hardscaping-atlanta'],
+  wall: ['how-to-choose-retaining-wall-contractor-atlanta', 'retaining-wall-cost-atlanta', 'why-retaining-walls-fail-georgia', 'permits-hoa-rules-hardscaping-atlanta'],
   kitchen: ['outdoor-kitchen-planning-guide', 'paver-patio-and-driveway-cost-atlanta'],
   pool: ['travertine-vs-pavers-pool-deck', 'how-to-clean-and-seal-pavers'],
   fire: ['outdoor-fireplace-vs-fire-pit-atlanta', 'outdoor-kitchen-planning-guide'],
@@ -130,11 +132,12 @@ export const ServicePage: React.FC<ServicePageProps> = ({ idOverride, scope = 'r
     ?? (isCore
       ? `${coreTitles[data.id] ?? displayName} | AGS Stones`
       : `${displayName}${city ? ', GA' : ''} | Free Estimates | AGS Stones`);
-  const description = adLanding?.description ?? toMetaDescription(data.overviewParagraphs[0]);
+  const description = adLanding?.description ?? metaDescriptionFor(kind, city, data.id);
   const url = absoluteUrl(path);
 
   const faqs = buildFaqs(kind, city?.name, city?.county);
   const hub = kindHub[kind];
+  const offers = priceOffers(kind);
 
   const breadcrumbs: Crumb[] = [{ name: 'Services', path: '/services' }];
   if (!isCore && hub.path !== '/services') breadcrumbs.push(hub);
@@ -149,8 +152,9 @@ export const ServicePage: React.FC<ServicePageProps> = ({ idOverride, scope = 'r
     url,
     image: absoluteUrl(heroImage),
     provider: { '@id': BUSINESS_ID },
+    ...(offers ? { offers } : {}),
     areaServed: city
-      ? { '@type': 'City', name: `${city.name}, GA`, containedInPlace: { '@type': 'State', name: 'Georgia' } }
+      ? { '@type': 'City', name: `${city.name}, GA`, containedInPlace: { '@type': 'AdministrativeArea', name: `${city.county}, GA` } }
       : cities.map((c) => ({ '@type': 'City', name: `${c.name}, GA` })),
   };
 
@@ -195,7 +199,7 @@ export const ServicePage: React.FC<ServicePageProps> = ({ idOverride, scope = 'r
         <ServiceDynamicContent
           data={{ ...data, ...pageCopy, heroImage, heroTitle: adLanding?.heroTitle }}
           showWallBuild={kind === 'wall'}
-          fieldworkSection={<ServiceFieldworkSection kind={kind} />}
+          fieldworkSection={<><LocalFacts kind={kind} serviceName={hub.name} city={city} /><ServiceFieldworkSection kind={kind} /></>}
           extraSections={
             <>
               <ServicePlanningGuide kind={kind} serviceName={displayName} />

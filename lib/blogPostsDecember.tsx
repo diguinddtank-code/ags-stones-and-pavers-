@@ -1,5 +1,6 @@
 import React from 'react';
 import type { BlogPost } from './blogData';
+import { cities } from './cities';
 import { P, H2, H3, L, Steps, Callout, Table, UL } from './blogBlocks';
 
 const DATE = '2026-12-23';
@@ -13,7 +14,157 @@ const SANDY_SPRINGS = {
   url: 'https://www.sandyspringsga.gov/retaining-wall-permits',
 };
 
+const steepest = [...cities].sort((a, b) => b.steep - a.steep).map((c) => c.name);
+
 export const decemberPosts: BlogPost[] = [
+  {
+    slug: 'how-to-choose-retaining-wall-contractor-atlanta',
+    title: 'How to Choose a Retaining Wall Contractor in Metro Atlanta: What to Check Before You Hire',
+    seoTitle: 'How to Choose a Retaining Wall Contractor in Atlanta',
+    metaDescription: 'What to check before hiring a retaining wall contractor in Metro Atlanta: base, drainage, geogrid, engineering, permits by county, insurance and warranty.',
+    quickAnswer: 'Hire the retaining wall contractor who puts six things in writing: the base, the drainage and where it empties, the reinforcement, who does the engineering if it is needed, who pulls the permit, and what the warranty covers. Then ask for a current insurance certificate and a wall you can go and see. If the quote only shows a price and a block color, keep looking.',
+    badge: 'Hiring Guide',
+    category: 'Planning',
+    datePublished: '2026-12-29',
+    dateModified: '2026-12-29',
+    readTime: '6 min read',
+    image: '/images/fieldwork-retaining-wall.jpg',
+    alt: 'Crew setting block for a retaining wall on a sloped residential yard',
+    excerpt: 'A retaining wall is a structure, not a decoration. Here is what to ask, what a good answer sounds like, and how the permit rule changes between Gwinnett, Forsyth and the North Fulton cities.',
+    keyTakeaways: [
+      'Water behind the wall is the usual reason walls fail, so the drainage answer matters more than the block.',
+      'Gwinnett County requires a permit above 4 feet, measured from the top of the footing, and sealed engineering drawings above 6 feet.',
+      'Forsyth County uses 6 feet, measured from the bottom of the footing. Johns Creek uses 48 inches.',
+      'A driveway, pool, building or steep slope above the wall can require a permit at any height.',
+      `${steepest[0]}, ${steepest[1]} and ${steepest[2]} have the steepest land of the ${cities.length} areas we measured, so walls there are more likely to need real height.`,
+      'Compare quotes by the square foot of wall face, and check that both include drainage and disposal.',
+    ],
+    faqs: [
+      {
+        q: 'What should a retaining wall quote include?',
+        a: 'The wall length and height, the block or stone by name, the depth of the base, the drain pipe and gravel with the place where the water comes out, geogrid if the wall needs it, removal of the old wall and soil, cleanup, the payment schedule and the warranty.',
+      },
+      {
+        q: 'Who pulls the permit for a retaining wall, the homeowner or the contractor?',
+        a: 'Either can be possible, depending on the city or county. Decide it before you sign and write it into the contract, together with who pays for the engineer if one is required.',
+      },
+      {
+        q: 'Does every retaining wall need geogrid?',
+        a: 'No. Low walls with nothing heavy above them often work by weight alone. Taller walls, and walls that hold up a driveway, a pool or a steep slope, usually need layers of geogrid running back into the soil. The block manufacturer’s tables or an engineer set how many.',
+      },
+      {
+        q: 'How many quotes should I get for a retaining wall?',
+        a: 'Two or three itemized ones. Give each contractor the same length, height and drainage problem, then compare the price per square foot of wall face.',
+      },
+      {
+        q: 'Does AGS Stones and Pavers build retaining walls near me?',
+        a: 'We build block and stone retaining walls from our office in Duluth across Metro Atlanta, including Johns Creek, Suwanee, Alpharetta, Roswell, Cumming, Marietta and Smyrna. The on-site estimate is free and in writing.',
+      },
+    ],
+    relatedServices: [
+      { name: 'Retaining Wall Installation', path: '/service/retaining-wall-installation' },
+      { name: 'Retaining Walls Johns Creek', path: '/retaining-walls-johns-creek-ga' },
+      { name: 'Retaining Walls Duluth', path: '/retaining-walls-duluth-ga' },
+      { name: 'Retaining Walls Alpharetta', path: '/retaining-walls-alpharetta-ga' },
+    ],
+    sources: [
+      { name: 'Gwinnett County: Retaining Walls, Construction Code Compliance Guidelines (version 8/2017)', url: 'https://www.gwinnettcounty.gov/static/departments/planning/pdf/BPR-11_retaining_wall_guidelines.pdf' },
+      SANDY_SPRINGS,
+      { name: 'City of Johns Creek: Do I Need a Permit?', url: 'https://johnscreekga.gov/departments/community-development/building-permitting/do-i-need-a-permit' },
+      { name: 'City of Roswell: residential building permit checklist', url: 'https://roswellgov.com/home/showpublisheddocument/992/638592258135000000' },
+      { name: 'Forsyth County: Permitting', url: 'https://www.forsythco.com/DepartmentsOffices/BuildingLicensing/Permitting' },
+      { name: 'Georgia Secretary of State: Traditional Specialty Contractors', url: 'https://sos.ga.gov/page/traditional-specialty-contractors-policy-statements' },
+      { name: 'Terrain Tiles: USGS elevation data on the Registry of Open Data', url: 'https://registry.opendata.aws/terrain-tiles/' },
+    ],
+    content: (
+      <>
+        <P>
+          Two finished walls can look the same from the patio. One has gravel, a drain and a buried base behind it. The other has
+          red clay pushed up against the block. You find out which one you bought after a wet spring, so the time to ask is before you sign.
+        </P>
+
+        <H2>What to Ask, and What a Good Answer Sounds Like</H2>
+        <Table
+          head={['Ask about', 'A good answer', 'A reason to worry']}
+          rows={[
+            ['Base', 'A compacted stone pad, with the first course buried', '"We start right on the ground"'],
+            ['Drainage', 'Gravel and a pipe behind the wall, and the exact spot where it empties', '"This soil drains fine"'],
+            ['Reinforcement', 'Geogrid length and spacing from the manufacturer’s tables or an engineer', '"It never needs grid"'],
+            ['Backfill', 'Placed and compacted in thin layers', 'Dumped in at the end'],
+            ['Engineering', 'Names who does it and says when your county asks for it', '"We can keep it just under the limit"'],
+            ['Permit', 'Written in the contract, with one person responsible', '"Nobody checks"'],
+            ['Insurance', 'A current certificate sent by the insurer or agent', 'A photo of an old one'],
+            ['Warranty', 'In writing, and it says whether leaning and settling are covered', '"Lifetime", with no document'],
+          ]}
+        />
+
+        <H2>When Your City or County Steps In</H2>
+        <P>
+          The height that triggers a permit changes when you cross a city line, and so does the point it is measured from. These come
+          from official pages and documents we checked in December 2026:
+        </P>
+        <Table
+          head={['Where', 'Permit', 'Engineer']}
+          rows={[
+            ['Gwinnett County (unincorporated)', 'Over 4 ft from the top of the footing; lower with a steep backfill or a surcharge', 'Over 6 ft'],
+            ['Johns Creek', '48 inches or higher', 'Ask the city'],
+            ['Sandy Springs', 'Over 4 ft from the bottom of the footing, or any height with a surcharge', '6 ft or taller'],
+            ['Roswell', 'Ask the city', 'Over 4 ft from the bottom of the foundation'],
+            ['Forsyth County', 'Over 6 ft from the bottom of the footing', 'Over 6 ft'],
+          ]}
+        />
+        <P>
+          A surcharge is extra weight above the wall: a driveway, a pool, a building or a steep slope. Cities inside a county often
+          run their own permit office, so a Duluth or Suwanee address may answer to the city and not to Gwinnett County. More
+          cities and the rules for patios are in our{' '}
+          <L to="/blog/permits-hoa-rules-hardscaping-atlanta">permit and HOA guide</L>.
+        </P>
+
+        <H2>How Steep Is Your City?</H2>
+        <P>
+          Height drives the price of a wall, and the land decides the height. We measured the ground within 3 miles of the middle of each
+          city we serve, using elevation data from the U.S. Geological Survey. A 10% slope drops 1 foot in every 10.
+        </P>
+        <Table
+          head={['City', 'Land that slopes 10% or more', 'Low to high ground']}
+          rows={[...cities].sort((a, b) => b.steep - a.steep).map((c) => [c.name, `${c.steep}%`, `${c.relief} ft`])}
+        />
+        <P>
+          The data has one point about every 50 feet, so small banks are smoothed out and your own yard can be steeper than the
+          average. We measured it in December 2026; the low and high figures leave out the most extreme 1% at each end.
+        </P>
+
+        <H2>How to Compare Two Wall Quotes</H2>
+        <Steps
+          items={[
+            { title: 'Turn both into the same unit', text: 'Length times height gives the wall face. Divide each price by that number.' },
+            { title: 'Check what is missing', text: 'Drain pipe, gravel, removal of the old wall and hauling the soil away are the lines most often left out of a low quote.' },
+            { title: 'Look at the height', text: 'Ask if the height includes the buried course. A quote that ignores it is short from the start.' },
+            { title: 'Ask to see a wall', text: 'A finished wall that has been through a few rainy seasons tells you more than a new one.' },
+          ]}
+        />
+
+        <H2>Licensing in Georgia</H2>
+        <P>
+          Georgia licenses general contractors, and it also publishes a list of specialty trades, masonry among them, that can work
+          without a general contractor license. So ask each company for its business license and insurance, and check with the
+          Secretary of State if your wall is part of a bigger construction project.
+        </P>
+
+        <Callout title="Use this list on us">
+          AGS Stones and Pavers builds retaining walls from Duluth, with our own crews. Ask us every question on this page during the
+          free on-site estimate, and ask for the answers in the written quote.
+        </Callout>
+
+        <H2>Next Step</H2>
+        <P>
+          See <L to="/blog/retaining-wall-cost-atlanta">what retaining walls cost in Atlanta</L> and{' '}
+          <L to="/blog/why-retaining-walls-fail-georgia">why they fail in Georgia</L>, then{' '}
+          <L to="/quote">request a free on-site estimate</L>.
+        </P>
+      </>
+    ),
+  },
   {
     slug: 'how-to-choose-paver-contractor-atlanta',
     title: 'How to Choose a Paver Contractor in Atlanta: 10 Questions to Ask Before You Sign',

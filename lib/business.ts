@@ -10,6 +10,9 @@ export const BUSINESS = {
   alternateNames: ['AGS Stones', 'AGS Stones & Pavers', 'AGS Pavers'],
   description:
     'Hardscape contractor based in Duluth, GA, installing driveway pavers, paver patios, retaining walls, pool decks, outdoor kitchens and stone masonry across Metro Atlanta.',
+  /** Tells search engines and assistants which AGS this is: others share the initials. */
+  disambiguation:
+    'Outdoor paver, patio and retaining wall contractor in Duluth, Georgia, at (678) 428-7630. Not to be confused with companies named AGS that sell kitchen countertops and cabinets, or with other hardscape companies that use the initials AGS.',
   phone: '+16784287630',
   phoneDisplay: '(678) 428-7630',
   phoneHref: 'tel:6784287630',
@@ -106,6 +109,7 @@ export const businessSchema = () => ({
   legalName: BUSINESS.legalName,
   alternateName: BUSINESS.alternateNames,
   description: BUSINESS.description,
+  disambiguatingDescription: BUSINESS.disambiguation,
   url: SITE_URL,
   logo: { '@type': 'ImageObject', url: BUSINESS.logo, width: 1024, height: 512 },
   image: BUSINESS.defaultImage,
@@ -134,7 +138,18 @@ export const businessSchema = () => ({
       closes: BUSINESS.hours.closes,
     },
   ],
+  contactPoint: {
+    '@type': 'ContactPoint',
+    contactType: 'customer service',
+    telephone: BUSINESS.phone,
+    email: BUSINESS.email,
+    areaServed: 'US-GA',
+    availableLanguage: 'English',
+  },
   knowsAbout: [
+    { '@type': 'Thing', name: 'Hardscape', sameAs: 'https://en.wikipedia.org/wiki/Hardscape' },
+    { '@type': 'Thing', name: 'Retaining wall', sameAs: 'https://en.wikipedia.org/wiki/Retaining_wall' },
+    { '@type': 'Thing', name: 'Interlocking concrete pavers', sameAs: 'https://en.wikipedia.org/wiki/Paver_(flooring)' },
     'Driveway pavers',
     'Outdoor patio installation',
     'Retaining wall installation',

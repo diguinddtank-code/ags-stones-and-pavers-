@@ -1,15 +1,26 @@
 import React, { useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { useReveal } from '../lib/useReveal';
+import { cities } from '../lib/cities';
+import { PRICES } from '../lib/pricing';
+import { BUSINESS } from '../lib/business';
 
 const faqs = [
+  {
+    question: "How much do pavers cost in Metro Atlanta?",
+    answer: `Plan on ${PRICES.patioPavers} per square foot installed for a concrete paver patio, ${PRICES.drivewayPavers} for a paver driveway and ${PRICES.travertine} for travertine. Demolition, slope, drainage and tight access add to that. The on-site estimate is free and the price comes in writing.`
+  },
+  {
+    question: "Is there a paver contractor near me?",
+    answer: `If you live in ${cities.slice(0, -1).map((c) => c.name).join(', ')} or ${cities.at(-1)!.name}, yes. AGS Stones and Pavers works from ${BUSINESS.address.street} in ${BUSINESS.address.city}, and we come to your property to measure. Call ${BUSINESS.phoneDisplay} if your city is not on the list.`
+  },
   {
     question: "Do you offer warranties on your installation?",
     answer: "Ask us to explain the installation coverage that applies to your project and any separate manufacturer warranty for selected materials. Warranty terms can vary by scope and product."
   },
   {
     question: "Do I need a permit for my patio or retaining wall?",
-    answer: "Permit and review requirements depend on the project and the local jurisdiction. Check with your city or county before work begins; the estimate discussion can help identify questions to resolve for your scope."
+    answer: "A ground-level paver patio usually does not need a building permit, but lot coverage limits and HOA approval can still apply. Retaining walls are different: many Metro Atlanta cities start requiring a permit at about 4 feet, Forsyth County uses 6, and a wall holding up a driveway or pool can need one at any height. Confirm with your city or county before work begins."
   },
   {
     question: "How long does a typical project take?",

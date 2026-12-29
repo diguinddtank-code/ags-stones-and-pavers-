@@ -8,7 +8,7 @@ import { PageHero } from '../components/PageHero';
 import { Contact } from '../components/Contact';
 import { CtaBand } from '../components/CtaBand';
 import { Img } from '../components/ui/Img';
-import { BUSINESS } from '../lib/business';
+import { BUSINESS, activePlatforms } from '../lib/business';
 import { cities } from '../lib/cities';
 import { useReveal } from '../lib/useReveal';
 
@@ -44,6 +44,13 @@ const TRUST = [
   { title: 'In-house crews', text: 'Our own installers. No subcontractors.' },
   { title: 'Free on-site estimate', text: 'Measured on site, quoted in writing.' },
   { title: 'Open Mon–Fri', text: BUSINESS.hours.display.replace(/^Mon–Fri:\s*/, '') },
+];
+
+const CHECKS = [
+  { title: 'Insurance', text: 'Ask for the current certificate, sent by the insurance agent, before work starts.' },
+  { title: 'The written scope', text: 'Base depth, drainage, materials, cleanup and payment stages belong in the quote. If something is missing, ask us to add it.' },
+  { title: 'Permits', text: 'Ask who files the permit and the HOA request for your address, and have the answer written into the contract.' },
+  { title: 'Warranty', text: 'Ask what is covered, for how long, and whether settling is included. The terms are the ones in your signed contract.' },
 ];
 
 const SERVICE_LINKS = [
@@ -245,6 +252,32 @@ export const AboutUsPage: React.FC = () => {
                 <p className="mt-2 leading-relaxed text-slate-600">If you go ahead, the work is done by AGS installers, not a subcontractor you never met.</p>
               </li>
             </ol>
+          </div>
+        </section>
+
+        {/* Check the company */}
+        <section className="bg-paper px-5 py-20 sm:px-8 md:py-28" aria-labelledby="check-us">
+          <div className="mx-auto grid max-w-[1496px] gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+            <div className="min-w-0">
+              <h2 id="check-us" className="h-section !text-[clamp(2.6rem,5vw,4.8rem)]">Check us before you hire us.</h2>
+              <p className="mt-6 max-w-lg text-lg leading-relaxed text-slate-600">
+                Several companies in Georgia use the initials AGS. We are {BUSINESS.legalName}, the outdoor paver, patio and retaining wall contractor in {city}. We are not a kitchen countertop or cabinet store.
+              </p>
+            </div>
+            <dl className="border-t-2 border-soot">
+              {CHECKS.map(({ title, text }) => (
+                <div key={title} className="grid gap-2 border-b border-joint py-6 sm:grid-cols-[0.8fr_1fr] sm:gap-8">
+                  <dt className="font-display text-[1.9rem] font-bold uppercase leading-[0.95]">{title}</dt>
+                  <dd className="leading-relaxed text-slate-600">{text}</dd>
+                </div>
+              ))}
+              <div className="grid gap-2 border-b border-joint py-6 sm:grid-cols-[0.8fr_1fr] sm:gap-8">
+                <dt className="font-display text-[1.9rem] font-bold uppercase leading-[0.95]">Our profiles</dt>
+                <dd className="flex flex-wrap gap-x-6 gap-y-2">
+                  {activePlatforms().filter((p) => p.url).map((p) => <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className={linkClass}>{p.name}</a>)}
+                </dd>
+              </div>
+            </dl>
           </div>
         </section>
 

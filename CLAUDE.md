@@ -42,6 +42,9 @@ Run `git remote -v` before any commit/push and confirm it matches. Commit/push o
 - Blog: `lib/blogData.tsx` + `lib/blogPostsDecember.tsx` (posts), `lib/blogSeo.ts` (search title, description, short answer of older posts),
   `lib/blogBlocks.tsx` (article components). Every post needs `seoTitle` (~60 characters), `metaDescription`, `quickAnswer`, FAQs and `sources` when it states outside facts.
 - `lib/llms.ts` writes `llms.txt`, `llms-full.txt`, `feed.xml`, `geo.json` and `location.json` at build time. Never add them to `public/` by hand.
+- `lib/localFacts.ts` + `components/LocalFacts.tsx` = the direct answer, price table and city facts on every service page (also used by the schema, descriptions and `llms-full.txt`). City terrain comes from `node scripts/city-terrain.mjs`, age of homes from the Census (ACS); keep the source note when a number changes.
+- `overviewParagraphs` in `lib/serviceData.ts` is old, unverified copy: never publish it. Pages and llms files use `lib/serviceCopy.ts`.
+- Off-site work (reviews, profiles, monthly AI check): `docs/ai-visibility-plan.md` (local only: this repo is public, do not commit it).
 - `lib/pricing.ts` holds the price ranges used in the service FAQs; `lib/cities.ts` holds the sourced retaining wall permit rule per city.
 - No ratings or review counts in schema or text without a source the owner confirmed.
 - After a deploy: `npm run indexnow` tells Bing (used by Copilot and ChatGPT search) which pages changed.

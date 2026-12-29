@@ -25,7 +25,7 @@ export interface Faq {
 const wallPermit = (cityName: string, county: string) => {
   const city = cities.find((c) => c.name === cityName);
   if (city) return wallPermitAnswer(city);
-  return `It depends on the city or county. Many in ${county} start requiring one at about 4 feet, measured from the bottom of the footing, while Forsyth County uses 6 feet. A wall that supports a driveway, pool, building or steep slope can need one at any height.`;
+  return `It depends on the city or county. Many in ${county} start requiring one at about 4 feet, measured from the bottom of the footing, Gwinnett County measures its 4 feet from the top of the footing, and Forsyth County uses 6 feet. A wall that supports a driveway, pool, building or steep slope can need one at any height.`;
 };
 
 const builders: Record<ServiceKind, (city: string, county: string) => Faq[]> = {
