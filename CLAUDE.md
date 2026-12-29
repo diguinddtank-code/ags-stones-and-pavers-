@@ -45,5 +45,5 @@ Run `git remote -v` before any commit/push and confirm it matches. Commit/push o
 - `lib/pricing.ts` holds the price ranges used in the service FAQs; `lib/cities.ts` holds the sourced retaining wall permit rule per city.
 - No ratings or review counts in schema or text without a source the owner confirmed.
 - After a deploy: `npm run indexnow` tells Bing (used by Copilot and ChatGPT search) which pages changed.
-- Icons: `node scripts/make-icons.mjs` rebuilds the favicon set from `public/brand/icon-1024.png`.
+- Icons: `node scripts/make-icons.mjs` rebuilds the favicon set from the real logo (`public/brand/ags-logo.png`); bump `?v=` in `index.html` and `site.webmanifest` after a change.
 - `vercel.json`: `cleanUrls`, no trailing slash, 301s from generated slugs to hand-written pages that cover the same service + city.
